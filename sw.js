@@ -1,5 +1,5 @@
-const C='p2002-perf-v7';
-const F=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','aip/UKLL.pdf','aip/UKMC.pdf'];
+const C='p2002-perf-v8';
+const F=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 // network first (3 s), cache fallback: updates arrive when online, works offline
