@@ -1,0 +1,591 @@
+@lim Ограничения и данные
+## SPEEDS (KIAS)
+T
+VNE · Never exceed | 142 | Never exceed this speed
+VNO · Maximum structural cruising | 114 | Unless in smooth air and with caution
+VA · Maximum manoeuvring | 100 | According to actual weight, no full or abrupt control movements above this speed
+VFE · Max flap extended, Full | 69 |
+VFE · Max flap extended, T/O | 101 |
+VS1 · Stall, clean | 41 |
+VS0 · Stall, landing configuration | 33 |
+Maximum glide, no engine power | 69 |
+VR · Rotation | 42 |
+Normal climb | 70 |
+VY · Best rate of climb | 66 |
+VX · Best angle of climb | 56 | Flaps UP
+Vobs · Climb over 50 ft obstacle | 50 | Flaps T/O
+Vobs · Climb over 50 ft obstacle | 57 | Flaps UP
+Base leg | 75 | According AFM 66
+Final leg | 60 | According AFM 51
+## AVERAGE DISTANCES (m)
+> Precisely calculate according to AFM. H = 1000 ft AMSL, t = 25°C, no wind, weight 620 kg, over 50 ft obstacle, grass RWY
+T
+Take-off, flaps T/O | 478 |
+Take-off ground roll, flaps T/O | 287 |
+Landing, flaps LAND | 345 |
+Landing ground roll | 176 |
+## WEIGHTS (kg)
+T
+MTOW | 620 |
+MLW | 620 |
+MZFW | 620 |
+EW | see AFM |
+Maximum weight in baggage compartment | 20 |
+## ALLOWED MANOEUVRES (entry speed, KIAS)
+T
+Steep turns (bank max. 60°) | 100 |
+Lazy eights | 100 |
+Chandelles | 114 |
+Stalls (except high pitch angle stall) | Gradually reduce airspeed (1 kt/s) |
+!! Aerobatic manoeuvres including intentional spins prohibited!
+## MAX DEMONSTRATED CROSSWIND
+T
+Crosswind component | 22 kt ≈ 11 m/s |
+## ENGINE SETTING (RPM)
+T
+Idle (avoid prolonged operation) | 580 |
+After start up / warm up | 1000–1100 |
+Horizontal flight | 2000 |
+Maximum climb power (full throttle) | max. 2265 |
+Maximum continuous power | 2265 |
+Maximum engine speed | 2388 |
+Maximum on ground (full throttle, 0 ft, ISA) | 2100 ± 100 |
+## FLAPS POSITIONS
+T
+Positions | UP (0°), T/O (15°), LDG (40°) |
+## DIMENSIONS
+T
+Height | 243 cm |
+Length | 661 cm |
+Wingspan | 860 cm |
+## FUEL
+T
+Grade, use only | Avgas 91UL/100LL; Natural 95/98 | For more information see POH
+Usable fuel capacity | 2 × 49,5 l |
+Average fuel consumption | 18 l/h |
+## OIL
+T
+Oil grade | see placard on oil filler cap |
+Oil capacity | 3 l |
+Minimum allowed oil quantity | 2 l |
+Average oil consumption | max 0,1 l/h |
+## ENGINE PARAMETERS
+T
+Manufacturer / model | Rotax 912 S2 |
+Engine type | horizontally opposed, 4 cylinders |
+Displacement | 1325 cc |
+Induction and fuel supply | atmospheric, twin carburettor |
+Cooling | mixed water/air |
+Gearbox reduction ratio | 2.43:1 |
+Max power at 5800 RPM | 73,5 kW |
+
+@norm Нормальные процедуры
+## PREFLIGHT INSPECTION
+> Visually examine the aircraft's general state during the inspection. Drain a small sample of fuel from each tank and fuel filter to check for contamination and correct fuel grade before the first flight of the day and after each refuelling.
+> When entering or leaving the aircraft, hold at defined points of cabin frame. Do not hold onto seat back rests!
+AIRPLANE STATUS | airworthy
+CREW STATUS | OK
+CREW + A/C DOCUMENTS | on board
+WEATHER | suitable
+BAGGAGE | weighted + tied down
+FUEL + CG | calculated + in limits
+FLIGHT PLAN | filled + submitted + accepted
+CHARTS AND NAV EQUIPMENT | on board
+PERFORMANCE + RANGE | calculated + sufficient
+OTHER EQUIPMENT | headphones, tie-downs, etc.
+## 1 · CABIN
+SEATBELTS | free and OK
+CONTROLS | check free operation
+PARKING BRAKE | set
+MAGNETOS | OFF, KEY OUT
+AVIONICS MASTER | OFF
+MASTER SWITCH | ON
+VOLTMETER | check 10–12 V
+AMMETER | check in red
+GENERATOR LIGHT | check illuminated
+TRIM | check operation and indicator
+FUEL QUANTITY INDICATORS | check quantity
+STALL WARNING SYSTEM | check operation
+LIGHTS | check (as necessary)
+MASTER SWITCH | OFF
+BAGGAGE COMPARTMENT | canopy hammer, first aid kit, ELT, fire extinguisher
+## 2 · FUEL AND OIL CHECK
+OIL QUANTITY | check, refill if necessary
+FUEL TANKS R+L | check quantity with dipstick
+- If fuel insufficient:
+FUEL TANKS R+L | refuel
+FUEL FILLER CAP R+L | secure
+FUEL TANKS R+L | drain
+FUEL FILTER | drain if required
+- If fuel sufficient:
+FUEL FILLER CAP | R+L secure
+## 3 · LEFT WING
+MAIN GEAR | check tire rim slip (red mark); tire pressure; tire condition; brake condition and fluid leaks; fuselage skin condition
+LEADING EDGE + WING SKIN | check surface
+PITOT TUBE | remove cover + check for blockage
+STATIC PORT | check for blockage
+WINGTIP | check surface + lights
+AILERON | check freedom of movement, hinges
+FLAPS AND HINGES | check
+## 4 · EMPENNAGE
+CONTROL SURFACES + TRIM | check hinges, freedom of movement
+LIGHTS | visual inspection
+## 5 · RIGHT WING
+FLAPS AND HINGES | check
+AILERON | check freedom of movement, hinges
+WINGTIP | check surface + lights
+LEADING EDGE + WING SKIN | check surface
+STALL WARNING VANE | check condition
+MAIN GEAR | check tire rim slip (red mark); tire pressure; tire condition; brake condition and fluid leaks; fuselage skin condition
+## 6 · NOSE
+PROPELLER | check condition
+RADIATORS | check condition
+NOSE GEAR | check tire rim slip (red mark); tire pressure; tire condition; strut shock absorber
+ENGINE COWLING | open
+COOLING SYSTEM | check for leaks, check coolant quantity
+OIL TANK | check quantity and close
+BUSHING | check condition
+CARBURETTOR FLANGE | check for cracks
+THROTTLE CABLE | check condition and installation
+EXHAUST | check for damages
+ENGINE COMPARTMENT | check all parts properly attached
+ENGINE COWLING | close
+> Cam locks are closed in horizontal position. Check that the lock is under the hood when closing.
+TOW BAR AND CHOCKS | removed
+WINDSCREEN | clean
+## AFTER ENTERING THE CABIN
+TIE-DOWNS AND CHOCKS | removed
+PITOT COVER | removed
+CHARTS/EQUIPMENT | on board
+SEATS AND SEAT BELTS | set and secured, fastened
+CONTROLS | freedom of movement
+PAX | briefed
+## ENGINE START UP
+PARKING BRAKE | SET
+FUEL SELECTOR | tank with less fuel
+ELECTRICAL SWITCHES | OFF
+AVIONICS MASTER | OFF
+CIRCUIT BREAKERS | IN
+MASTER SWITCH | ON, check voltage
+FUEL PUMP | ON, check fuel pressure and pump sound
+CARBURETTOR HEAT | OFF
+CHOKE | cold engine – full open
+THROTTLE | warm engine – 2 mm; cold engine – IDLE
+FIN STROBE LIGHTS | ON
+NAV LIGHTS | ON (during night time)
+## BEFORE START-UP CHECKLIST
+> Perform always according to checklist before STARTING ENGINE
+PROPELLER AREA | check free
+MAGNETOS | START (max. 10 seconds)
+- After engine start up:
+THROTTLE | 1000–1200 RPM
+OIL PRESSURE | check in green within 10 seconds (otherwise shut down)
+GENERATOR SWITCH | ON
+VOLTMETER | min. 14 V
+GENERATOR LIGHT | extinguished
+CHOKE | close gradually
+FUEL PUMP | OFF
+FUEL PRESSURE | min. 2,2 PSI
+> If engine does not start on the first attempt, wait 30 seconds before re-attempting to start the engine (max. 3 attempts). After 3 attempts wait 10 minutes before the next attempt.
+## BEFORE TAXI
+CLOCK | set
+ENGINE INSTRUMENTS | check
+FLAP CONTROL | fully extend, verify position, retract
+AVIONICS MASTER | ON
+GNS430 + G500 | check database, self-test check
+ATIS | as required
+CLEARANCE | obtain (if applicable)
+FREQUENCIES/HDG | set
+GYRO | check with magnetic
+XPDR | set code, STBY/GND
+ALTIMETERS | set QNH
+BRIEFING | perform
+TWR | report
+BLOCK-OFF TIME | note down
+TAXI AREA | check clear
+LANDING LIGHT | ON (as TAXI light)
+PARKING BRAKE | OFF
+BRAKES | check function after start of taxi
+## BEFORE TAKE-OFF (AT HOLDING POSITION)
+THROTTLE | 1000–1200 RPM
+PARKING BRAKE | set
+LANDING LIGHTS | OFF
+ENGINE INSTRUMENTS | check
+GENERATOR LIGHT | extinguished
+BELTS + SEATS | fasten, adjusted, locked
+FLIGHT CONTROLS | check free
+TRIM | trim disconnect – ON; trim switch – LH / RH; check operation; trim disconnect – OFF; check disconnect function; trim disconnect – ON; set for T/O (NEUTRAL)
+FUEL QUANTITY INDICATORS | check required FOB
+FUEL PUMP | ON
+FUEL SELECTOR | tank with more fuel
+FUEL PRESSURE | check
+TIMER | reset
+ALTERNATE STATIC AIR | OFF
+CHOKE | OFF
+CARBURETTOR HEAT | OFF
+ALTIMETERS | check QNH
+ANNUNCIATOR PANEL | check
+OIL TEMPERATURE | min. 50°C
+ENGINE INSTRUMENTS | in green
+- Engine run up:
+THROTTLE | 1700 RPM
+MAGNETOS CHECK | switch L (max drop 130 RPM), switch BOTH, switch R (max drop 130 RPM), switch BOTH (difference L–R max. 50 RPM)
+CARBURETTOR HEAT | ON, check drop of RPM, then OFF
+AMMETER | check charging (pointer 0 or +)
+GENERATOR LIGHT | extinguished
+CIRCUIT BREAKERS | check IN
+ENGINE INSTRUMENTS | in green
+THROTTLE | idle
+THROTTLE | 1000–1200 RPM
+GENERATOR LIGHT | extinguished
+FLAPS | T/O
+BRIEFING | perform shortened
+## LIFE CHECK / BEFORE TAKE-OFF CHECKLIST
+> Perform always according to checklist on holding point before entering RWY
+FINAL LEG AND RWY AREA | check clear for T/O
+XPDR | ALT
+LDG LIGHT | ON
+WING STROBE LIGHTS | ON
+CABIN | CLOSED, LATCHED
+T/O TIME | note down
+TIMER | start
+PITOT HEAT | as required
+TWR | report
+## ON RWY CENTERLINE
+HSI + HDG BUG | check aligned with compass
+RWY AREA | check clear for T/O
+WIND | check
+## TAKE-OFF
+THROTTLE | T/O power
+ROTATE | approx. 40 KIAS
+== Climb after reaching 65 KIAS
+## AFTER TAKE-OFF
+BRAKES | apply
+FLAPS | RETRACT (at safe altitude, min 200 ft AGL)
+AIRSPEED | 70 KIAS
+TRIM | set
+> AFTER TAKE-OFF CHECKLIST: perform always by heart! Above 500 ft AAL
+## LEVEL OFF
+AIRSPEED | ACCELERATE TO 85 KIAS
+THROTTLE | 2000 RPM
+TRIM | set
+CARBURETTOR HEAT | as required
+FUEL PUMP | OFF
+FUEL PRESSURE | check
+> Due to fuel selector taking fuel from one tank at time only, it is necessary to switch tanks periodically to reduce fuel imbalance.
+- Procedure for fuel selector switch:
+FUEL QUANTITY | check both tanks
+FUEL PUMP | ON
+FUEL SELECTOR | set fuller tank
+- Wait 10 seconds
+FUEL PUMP | OFF
+FUEL PRESSURE | check
+## BEFORE PRACTISING STALLS/SPINS PRECAUTIONS
+FREE OBJECTS | check + secure
+BELTS + HARNESSES | tighten + secure
+FLAPS | UP
+TRIM | neutral
+ENGINE INSTRUMENTS | in green
+FLIGHT CONTROLS | check function
+ALTIMETER | check altitude
+FUEL PUMP | ON
+LOOKOUT TURN | 360° + check airspace below
+## DESCENT
+THROTTLE | set as required
+COOLANT TEMPERATURE | monitor (if below 50°C, increase RPM)
+## BEFORE LANDING
+BRIEFING FOR LANDING | perform
+FUEL QUANTITY INDICATORS | check quantity
+FUEL PUMP | ON
+FUEL SELECTOR | set fuller tank
+ENGINE INSTRUMENTS | check
+BRAKES | check
+PARKING BRAKE | OFF
+BELTS + HARNESSES | fasten
+LANDING LIGHT | ON
+TWR | report
+> BEFORE LANDING/DOWNWIND CHECKLIST: perform always by heart!
+> CARBURETTOR HEAT USAGE: If carb icing is suspected, set carb heat into full open (ON) position. However, carb heat should not be used when engine power is over 75%, or if weather conditions make carb icing unlikely, in order to prevent engine damage from detonations and premature ignition.
+## BASE LEG
+THROTTLE | 1000–1300 RPM
+AIRSPEED | 75 KIAS
+FLAPS | T/O
+TRIM | set
+SHORT + LONG FINAL LEG | check clear
+TWR | report (if required)
+## FINAL
+AIRSPEED | white arc
+FLAPS | FULL
+AIRSPEED | 60 KIAS
+TRIM | set
+RWY | check clear
+TWR | report
+## GO-AROUND
+CARBURETTOR HEAT | OFF
+THROTTLE | maximum take-off power
+- Continue in horizontal flight
+FLAPS | slowly retract to T/O
+AIRSPEED | start climb after reaching 65 KIAS
+FLAPS | retract (at safe altitude, min 200 ft AGL)
+AIRSPEED | 70 KIAS
+TRIM | set
+## TOUCH & GO
+- If sufficient runway ahead
+FLAPS | T/O
+TRIM | set as required
+CARBURETTOR HEAT | OFF
+THROTTLE | T/O power
+## AFTER VACATING RWY
+- STOP AIRPLANE
+CARBURETTOR HEAT | OFF
+THROTTLE | 1000 RPM
+PITOT HEAT | OFF
+LANDING LIGHT | check ON (as TAXI light)
+FLAPS | retract
+XPDR | STBY/GND
+FUEL PUMP | OFF
+LANDING TIME | note down
+> AFTER LANDING CHECKLIST: perform always according to checklist after vacating RWY
+## ENGINE SHUTDOWN
+AIRPLANE | park towards the wind
+PARKING BRAKE | set
+THROTTLE | 1200 RPM for 1 min
+BLOCK-ON TIME | note down
+ELECTRICAL SWITCHES | OFF (leave strobe lights ON)
+THROTTLE | idle
+MAGNETOS | R, then OFF (key out and hang)
+ALL LIGHTS | OFF
+MASTER + GENERATOR SWITCH | OFF
+PARKING BRAKE | release
+PITOT COVER | ON
+== CLOSE FPL
+> LEAVING AIRCRAFT CHECKLIST: perform always according to checklist before leaving aircraft
+
+@emer Аварийные и особые случаи
+## ENGINE FAILURE DURING FLIGHT, FORCED LANDING [M]
+AIRSPEED | 70 KIAS
+- SELECT FIELD + MANOEUVRE
+- Engine restart:
+CARBURETTOR HEAT | ON
+FUEL PUMP | ON
+CHOKE | OFF
+FUEL QUANTITY INDICATORS | check
+FUEL SELECTOR | switch tanks
+ENGINE INSTRUMENTS | check
+THROTTLE | 1/2
+MAGNETOS | BOTH (or START if prop not cranking)
+- If engine fails to start, proceed with FORCED LANDING
+FLAPS | as required (with flaps airspeed 60 KIAS)
+FUEL SELECTOR | OFF
+FUEL PUMP | OFF
+MAGNETOS | OFF
+BELTS + HARNESSES | fasten tight
+CANOPY | check locked
+BEFORE TOUCHDOWN | MASTER + GENERATOR SWITCH OFF
+## ENGINE FAILURE DURING TAKE-OFF RUN [M]
+THROTTLE | IDLE
+RUDDER | keep heading control
+BRAKES | APPLY (intermittently if slipping)
+FLAPS | retract
+- When safely stopped:
+MAGNETOS | OFF
+FUEL SELECTOR | OFF
+FUEL PUMP | OFF
+MASTER + GENERATOR SWITCH | OFF
+## ENGINE FAILURE IMMEDIATELY AFTER TAKE-OFF [M]
+AIRSPEED | maintain safe airspeed 60 KIAS
+SELECT FIELD | LAND AHEAD (avoid obstacles)
+FLAPS | as required
+THROTTLE | IDLE
+MAGNETOS | OFF
+FUEL SELECTOR | OFF
+FUEL PUMP | OFF
+MASTER + GENERATOR SWITCH | OFF
+## ENGINE FIRE ON THE GROUND [M]
+FUEL SELECTOR | OFF
+FUEL PUMP | OFF
+MAGNETOS | OFF
+THROTTLE | FULL
+CABIN HEAT | OFF
+MASTER + GENERATOR SWITCH | OFF
+PARKING BRAKE | SET
+AIRCRAFT EVACUATION | carry out immediately
+## ENGINE FIRE DURING TAKE-OFF [M]
+- BEFORE ROTATION: ABORT TAKE-OFF
+THROTTLE | IDLE
+RUDDER | keep heading control
+BRAKES | APPLY (intermittently if slipping)
+FLAPS | retract
+- With aircraft under control:
+FUEL SELECTOR | OFF
+FUEL PUMP | OFF
+MAGNETOS | OFF
+CABIN HEAT | OFF
+MASTER + GENERATOR SWITCH | OFF
+PARKING BRAKE | SET
+AIRCRAFT EVACUATION | carry out immediately
+## ENGINE FIRE DURING FLIGHT, EMERGENCY LDG [M]
+CABIN HEAT | OFF
+FUEL SELECTOR | OFF
+FUEL PUMP | OFF
+THROTTLE | FULL
+MAGNETOS | OFF (after fuel burned out)
+CABIN | vent
+!! DO NOT ATTEMPT TO RESTART ENGINE AFTER FIRE!
+AIRSPEED | 70 KIAS
+- SELECT FIELD FOR EMERGENCY LANDING
+FLAPS | as required (with flaps airspeed 60 KIAS)
+BELTS + HARNESSES | fasten tight
+CANOPY | check locked
+BEFORE TOUCHDOWN | MASTER + GENERATOR SWITCH OFF
+## CABIN FIRE / ELECTRICAL SMOKE OR FIRE IN CABIN DURING FLIGHT [M]
+CABIN HEAT | OFF
+CABIN | vent
+CANOPY | open, if necessary
+MASTER + GENERATOR SWITCH | OFF
+- In case of fire in the cabin use portable fire extinguisher
+== Land at the nearest suitable airfield
+## ELECTRICAL SMOKE OR FIRE IN CABIN ON THE GROUND [M]
+GENERATOR SWITCH | OFF
+THROTTLE | IDLE
+MAGNETOS | OFF
+FUEL SELECTOR | OFF
+MASTER SWITCH | OFF
+AIRCRAFT EVACUATION | carry out immediately
+## AIRPLANE EVACUATION [M]
+- With the engine secured and propeller stopped (if practical):
+PARKING BRAKE | ON
+SEAT BELTS | unstrap completely
+HEADPHONES | remove
+CANOPY | OPEN
+- If canopy is locked or doesn't slide:
+CANOPY | break using the hammer
+- Escape away from flames / hot engine compartment / spilling fuel tanks.
+## IRREGULAR ENGINE OPERATION [M]
+THROTTLE | check setting and friction lock
+CHOKE | check OFF
+CARB HEAT | ON
+FUEL PUMP | ON
+FUEL SELECTOR | switch tanks
+- If irregular engine operation persists:
+== Land at the nearest suitable airfield
+## LOW FUEL PRESSURE [M]
+- If the fuel pressure falls below 2,2 PSI:
+FUEL PUMP | ON
+FUEL SELECTOR | switch tanks
+FUEL QUANTITY | check
+- If fuel pressure doesn't build up:
+== Land at the nearest suitable airfield
+## LOW OIL PRESSURE [M]
+- If the oil pressure is under the lower limit 0,8 bar:
+THROTTLE | reduce engine power as practical
+OIL TEMPERATURE | check – if IN GREEN:
+== Land at the nearest suitable airfield
+OIL TEMPERATURE | check – if HIGH:
+AIRSPEED | 70 KIAS
+== Perform precautionary landing
+## CHT/CT HIGH [M]
+- If CHT is above 135°C or CT is above 120°C and OIL PRESSURE IS LOW: PERFORM LOW OIL PRESSURE PROCEDURE
+- If oil pressure in green:
+THROTTLE | reduce engine power as practical
+== Land at the nearest suitable airfield
+- If CHT still too high and not decreasing:
+== Perform precautionary landing
+## UNINTENTIONAL FLIGHT INTO ICING [M]
+CARB HEAT | ON
+== Leave icing area by changing course or altitude
+CONTROLS | keep moving to prevent freezing in place
+THROTTLE | increase RPM to prevent prop ice built up
+CABIN HEAT | ON
+!! In case of ice built up on leading edge, the stall speed will increase! Flaps-up landing is recommended.
+## CARBURETTOR HEAT USE
+FOR TAKEOFF | OFF
+> Carb icing is unlikely with full throttle.
+IN FLIGHT | switch ON only if icing occurs
+> In OAT lower than 15°C, rain, high moisture, fog or mist, if RPM decreases or engine operates roughly, turn carb heat ON, until normal engine operation is restored.
+## GENERATOR LIGHT ILLUMINATED
+> Generator light may illuminate for a faulty alternator or when voltage is above 16 V, in this case the over-voltage sensor automatically shuts down the alternator.
+GENERATOR SWITCH | OFF
+MASTER SWITCH | OFF
+GENERATOR SWITCH | ON
+MASTER SWITCH | ON
+- If GENERATOR light still illuminated:
+GENERATOR SWITCH | OFF
+UNNECESSARY EQUIPMENT | OFF
+== Land at the nearest suitable airfield
+> Battery power should be sufficient for at least another 20 minutes of flight. Electrical outage is not affecting engine running.
+## TRIM JAMMING
+CIRCUIT BREAKERS | check in
+LH/RH TRIM SWITCH | check position
+- If jamming persists:
+TRIM DISCONNECT | check ON
+AIRSPEED | adjust to control aircraft without excessive stick force
+== Land at the nearest suitable airfield
+## TRIM RUNAWAY [M]
+TRIM DISCONNECT | OFF
+AIRSPEED | adjust to control aircraft without excessive stick force
+== Land at the nearest suitable airfield
+## FLAPS FAILURE
+- In UP position:
+AIRSPEED | 64 KIAS
+LANDING DISTANCE | increases by 35%
+## SPIN RECOVERY [M]
+THROTTLE | IDLE
+RUDDER | full in the opposite direction of the spin
+ELEVATOR | release pressure or gently forward
+AILERONS | do not apply
+- As the spin stops:
+RUDDER | NEUTRAL
+ELEVATOR | smoothly recover the dive
+THROTTLE | after airspeed drops, restore cruise power
+
+@chk Чек-лист (Rev. 4)
+> Shaded check lists are in-flight checks. These should be performed by heart!
+## BEFORE START UP
+FUEL QUANTITY | ____ LTRs
+A/C + CREW DOCS | ON BOARD
+TIE DOWN + CHOCKS | REMOVED
+PITOT COVER | REMOVED
+PARKING BRAKES | SET
+FIN STROBE LIGHTS | ON
+FUEL PUMP | ON
+AREA | CLEAR
+## BEFORE TAKE-OFF
+FUEL QUANTITY | ____ LTRs
+FUEL PUMP | ON
+FUEL SELECTOR | ON FULLER TANK
+ENGINE INSTRUMENTS | IN GREEN
+FLAPS | SET
+CARB HEAT | OFF
+CHOKE | OFF
+MAGNETOS | BOTH
+TRIM | SET
+CABIN | CLOSED, LATCHED
+BRIEFING | COMPLETED
+## AFTER TAKE-OFF (GO-AROUND) [F]
+FLAPS | UP
+POWER | SET
+ENGINE INSTRUMENTS | CHECKED
+LANDING LIGHT | ON
+## BEFORE LANDING (DOWNWIND) [F]
+FUEL QUANTITY | CHECKED
+FUEL PUMP | ON
+FUEL SELECTOR | ON FULLER TANK
+ENGINE INSTRUMENTS | IN GREEN
+LANDING LIGHT | ON
+BRAKES | CHECKED
+PARKING BRAKE | OFF
+SEAT BELTS | FASTENED
+BRIEFING | COMPLETED
+AREA | CLEAR
+## AFTER LANDING
+CARB HEAT | OFF
+PITOT HEAT | OFF
+FLAPS | RETRACTED
+XPDR | STBY/GND
+## LEAVING AIRCRAFT
+MAGNETOS | OFF
+MASTER + EL. SWITCHES | OFF
+PARKING BRAKE | OFF
+PITOT COVER | ON
+FPL | CLOSED

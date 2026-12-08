@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>P2002JF TO/LDG калькулятор</title>
+<meta name="claude:search" content="Офлайн-калькулятор взлётно-посадочных характеристик Tecnam P2002JF по таблицам раздела 5 AFM. Есть раздел перевода единиц (метры и футы, м/с и узлы, километры и мили) электронный QRH с поиском и отметкой пунктов, справочник AIP аэродромов с поиском по коду ИКАО. Пилот вводит длину полосы, ветер, температуру, давление, массу и положение закрылков и сразу видит разбег, взлётную дистанцию до 50 ft, пробег и посадочную дистанцию с запасом по длине ВПП. Схема полосы в масштабе, работает без интернета и ставится на iPad как приложение.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="P2002 Perf">
+<meta name="theme-color" content="#22272b">
+<link rel="apple-touch-icon" href="__ICON__">
+<link rel="icon" href="__ICON__">
+__MANIFEST__
+<style>
+/* VOICE work tool for a pilot at the aircraft, used on an iPad in the cockpit
+   IDEA an aerodrome chart: runway from above with the figures painted beside it
+   PICTURE two runway strips to scale, ground roll solid, airborne part hatched, runway end marked
+   COLOUR white ground, asphalt #22272b, signal orange #ff4a1c take-off, blue #1f63d6 landing
+   TYPE system UI, condensed heavy for figures (no web fonts: must work offline)
+   LAYOUT inputs left, results right; phone: sticky result bar, inputs, then strips */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101315);--ink:light-dark(#15191c,#e9ecee);--mut:light-dark(#5b646b,#9aa4ab);--line:light-dark(#dfe3e6,#2b3237);--panel:light-dark(#f4f6f7,#171c1f);--edge:light-dark(#b9c1c7,#3a434a);--asph:light-dark(#22272b,#2a3136);--to:#ff4a1c;--ld:light-dark(#1f63d6,#5b93ff);--ok:light-dark(#127a3a,#4cc77a);--bad:light-dark(#c4162a,#ff6b78);--warn:light-dark(#8a5a00,#f0b64a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip}
+.cd{font-family:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",-apple-system,system-ui,sans-serif;font-stretch:condensed;font-weight:700;letter-spacing:-.01em}
+h1,h2,h3{margin:0}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05}
+h2{font-size:24px;line-height:1.1}
+h3{font-size:18px;margin:16px 0 8px}
+.top{background:var(--asph);color:#fff;padding:calc(16px + env(safe-area-inset-top,0px)) max(4vw,16px,env(safe-area-inset-right,0px)) 18px max(4vw,16px,env(safe-area-inset-left,0px));background-image:repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,255,255,.9) 46px 86px,transparent 86px 132px);background-size:132px 4px;background-repeat:repeat-x;background-position:0 100%}
+.top p{margin:4px 0 0;color:#c9d0d5;font-size:14px}
+.wrap{max-width:1280px;margin:0 auto;padding:20px max(4vw,16px) calc(40px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:22px}.st button{width:36px}}
+@media(max-width:740px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.inp{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 16px 16px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px}
+label,.lbl{display:block;font-size:13px;color:var(--mut);margin-bottom:8px}
+label>span,.lbl>span{display:block;margin-bottom:3px}
+input,select{font:inherit;font-size:17px;width:100%;min-height:46px;padding:6px 10px;border:1px solid var(--edge);border-radius:8px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--ld);outline-offset:1px}
+.st{display:flex}
+.st input{border-radius:0;text-align:center;border-left:0;border-right:0;padding:6px 2px}
+.st button{flex:none;width:42px;min-height:46px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);font-size:22px;line-height:1;cursor:pointer;touch-action:manipulation}
+.st button:first-child{border-radius:8px 0 0 8px}.st button:last-child{border-radius:0 8px 8px 0}
+.st button:active{background:var(--panel)}
+.seg{display:flex;border:1px solid var(--edge);border-radius:8px;overflow:hidden}
+.seg button{flex:1;min-height:46px;border:0;border-left:1px solid var(--edge);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;cursor:pointer;touch-action:manipulation;padding:0 4px}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--asph);color:#fff;font-weight:600}
+.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin:8px 0}
+.chk input{width:22px;min-height:22px;flex:none}
+.derived{font-size:13px;color:var(--mut);margin:-2px 0 8px;font-variant-numeric:tabular-nums}
+details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
+summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";margin-right:8px;transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.res{display:grid;gap:24px}
+.card{border-top:6px solid var(--c);padding-top:12px}
+.card.to{--c:var(--to)}.card.ld{--c:var(--ld)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline}
+.verdict{font-weight:600;font-size:14px;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.verdict.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.verdict.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.verdict.na{color:var(--mut);background:var(--panel)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:8px 18px;margin:10px 0 6px}
+.fg .l{font-size:13px;color:var(--mut)}
+.big{font-size:clamp(42px,5.6vw,64px);line-height:1;color:var(--c);font-variant-numeric:tabular-nums;white-space:nowrap}
+.big small{font-size:.4em;color:var(--mut);margin-left:4px}
+.ft{font-size:13px;color:var(--mut);white-space:nowrap}
+.fig{position:relative;height:132px;margin-top:6px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:600 13px -apple-system,system-ui,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.msgs{margin:8px 0 0;padding:0;list-style:none;font-size:14px}
+.msgs li{padding:6px 10px;border-radius:6px;margin-top:6px;background:color-mix(in srgb,var(--warn) 12%,transparent);color:var(--warn)}
+.msgs li.e{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+thead th{font-weight:600;color:var(--mut);font-size:13px}
+details.ref{border-top:1px solid var(--line);padding:6px 0}
+.note{font-size:14px;color:var(--mut);max-width:75ch}
+.note b{color:var(--ink)}
+.src td.hl{background:color-mix(in srgb,var(--ld) 16%,transparent)}
+.sticky{display:none}
+.tabs{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+.tabs button{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:600 15px -apple-system,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.tabs button[aria-selected=true]{background:#fff;color:#15191c;border-color:#fff}
+[hidden]{display:none!important}
+.qwrap{max-width:1000px;margin:0 auto;padding:0 max(4vw,16px) calc(60px + env(safe-area-inset-bottom,0px))}
+.qbar{position:sticky;top:0;z-index:6;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.qbar input{font-size:17px}
+.qsec{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.qsec button{flex:none;min-height:42px;padding:0 14px;border-radius:99px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);font:600 14px -apple-system,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.qsec button[aria-pressed=true]{background:var(--asph);color:#fff;border-color:var(--asph)}
+.qsec button.em[aria-pressed=true]{background:var(--bad);border-color:var(--bad)}
+.qidx{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px;margin:14px 0 4px}
+.qidx a{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 12px;border-radius:8px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;line-height:1.25}
+.qidx a.m{border-left:5px solid var(--bad)}
+.qcard{margin-top:18px;border:1px solid var(--line);border-radius:10px;overflow:hidden;scroll-margin-top:130px}
+.qh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:var(--asph);color:#fff}
+.qh h3{margin:0;font-size:17px;line-height:1.2}
+.qcard.m .qh{background:var(--bad)}
+.qcard.f .qh{background:color-mix(in srgb,var(--asph) 70%,#7a8791)}
+.qh small{font-size:12px;font-weight:600;opacity:.9;white-space:nowrap}
+.qh button{flex:none;min-height:34px;padding:0 10px;border-radius:6px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font:600 13px -apple-system,system-ui,sans-serif;cursor:pointer}
+.qb{padding:4px 0}
+.qi{display:flex;align-items:baseline;gap:8px;padding:9px 14px;cursor:pointer;border-bottom:1px solid var(--line);touch-action:manipulation;font-size:15px;line-height:1.35}
+.qi:last-child{border-bottom:0}
+.qi .k{font-weight:700;white-space:nowrap;flex:none;max-width:55%;white-space:normal}
+.qi .dots{flex:1 1 20px;border-bottom:2px dotted var(--edge);transform:translateY(-4px);min-width:16px}
+.qi .v{flex:0 1 auto;text-align:right;font-weight:600;max-width:60%}
+.qi.done .k,.qi.done .v{color:var(--mut);text-decoration:line-through}
+.qi.done{background:color-mix(in srgb,var(--ok) 9%,transparent)}
+.qi .ck{flex:none;width:20px;height:20px;border:2px solid var(--edge);border-radius:5px;align-self:center}
+.qi.done .ck{background:var(--ok);border-color:var(--ok)}
+.qn{padding:8px 14px;font-size:14px;color:var(--mut);font-style:italic}
+.qc{padding:8px 14px 2px;font-size:14px;font-weight:600;font-style:italic}
+.qw{margin:6px 14px;padding:8px 12px;border-radius:6px;background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad);font-weight:700;font-size:14px}
+.qa{margin:6px 14px;padding:8px 12px;border-radius:6px;background:var(--asph);color:#fff;font-weight:700;text-align:center;font-size:14px}
+.qt{width:100%;font-size:15px}
+.qt td{white-space:normal;padding:8px 14px}
+.qt td:nth-child(2){font-weight:700;white-space:nowrap}
+.qt td:nth-child(3){color:var(--mut);font-size:13px;text-align:left}
+.qsn{padding:8px 0;color:var(--mut);font-size:14px}
+.qtop{display:flex;gap:8px;align-items:center}.qtop input{flex:1;min-width:0}
+.qlang{display:flex;border:1px solid var(--edge);border-radius:10px;overflow:hidden;flex:none}.qlang button{min-width:48px;min-height:44px;padding:0 10px;border:0;background:transparent;color:var(--mut);font:inherit;font-weight:700;font-size:15px}.qlang button[aria-pressed="true"]{background:var(--asph);color:#fff}
+mark{background:color-mix(in srgb,#ffd400 55%,transparent);color:inherit}
+.awrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px) calc(60px + env(safe-area-inset-bottom,0px))}
+.abar{position:sticky;top:0;z-index:6;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+#as{font:700 26px -apple-system,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;min-height:56px}
+.alist{display:flex;flex-wrap:wrap;gap:6px}
+.alist button{min-height:42px;padding:0 14px;border-radius:99px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);font:600 14px -apple-system,system-ui,sans-serif;cursor:pointer}
+.alist button[aria-pressed=true]{background:var(--asph);color:#fff;border-color:var(--asph)}
+.ahd{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 20px;margin:18px 0 10px}
+.ahd .code{font-size:clamp(44px,7vw,68px);line-height:.95}
+.ahd .nm{font-size:20px;font-weight:600}
+.ahd .src{font-size:13px;color:var(--mut)}
+.akey{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px;margin:8px 0 16px}
+.akey div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.akey b{display:block;font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}
+.akey span{font-size:12px;color:var(--mut)}
+.asec{margin-top:18px}
+.asec h3{margin:0 0 6px}
+.atab{font-size:14px}
+.atab td,.atab th{white-space:nowrap}
+.atab td.w{white-space:normal;min-width:12em;text-align:left}
+.rw{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
+.rwh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:8px 12px;background:var(--asph);color:#fff}
+.rwh b{font-size:24px}
+.rwh span{font-size:13px;opacity:.9}
+.rwh button{min-height:40px;padding:0 12px;border-radius:7px;border:0;background:#fff;color:#15191c;font:600 14px -apple-system,system-ui,sans-serif;cursor:pointer}
+.dd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;border-bottom:1px solid var(--line)}
+.dd div{padding:8px 4px;border-left:1px solid var(--line)}.dd div:first-child{border-left:0}
+.dd small{display:block;font-size:12px;color:var(--mut)}
+.dd b{font-size:20px;font-variant-numeric:tabular-nums}
+.rwb{padding:8px 12px;font-size:14px;display:grid;gap:2px}
+.rwb .m{color:var(--mut)}
+.anote{margin:0;padding-left:18px;font-size:14px}
+.anote li{margin:4px 0}
+.abtn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;background:var(--ld);color:#fff;text-decoration:none;font-weight:600}
+.abtns{display:flex;flex-wrap:wrap;gap:8px}
+.abtn.sec{background:var(--panel);color:var(--ink);border:1px solid var(--edge)}
+.viewer{position:fixed;inset:0;z-index:50;background:#3a4046;display:flex;flex-direction:column}
+.vbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));background:var(--asph);color:#fff;font-weight:600}
+.vbar button{min-height:44px;padding:0 16px;border-radius:8px;border:0;background:#fff;color:#15191c;font:700 15px -apple-system,system-ui,sans-serif;cursor:pointer}
+.vpages{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px;display:grid;gap:10px;justify-items:center;align-content:start;touch-action:pan-x pan-y pinch-zoom}
+.vpages img{width:100%;max-width:1100px;height:auto;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.uwrap{max-width:1280px;margin:0 auto;padding:20px max(4vw,16px) calc(40px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px;align-items:start}
+.ucard{border-top:6px solid var(--c);padding-top:12px}
+.ucard h2{margin-bottom:10px}
+.ucard label{margin-bottom:10px}
+.ucard input{font-size:22px;min-height:54px;font-weight:600}
+.swap{display:block;text-align:center;color:var(--mut);font-size:20px;line-height:1;margin:-4px 0 6px}
+.ref{width:100%;margin-top:6px}
+.ref td{color:var(--mut)}
+.ref td:first-child{color:var(--ink)}
+@media(max-width:740px){.sticky{display:flex;position:sticky;top:0;z-index:5;gap:6px 16px;flex-wrap:wrap;justify-content:space-between;padding:8px max(4vw,16px);padding-top:max(8px,env(safe-area-inset-top,0px));background:var(--bg);border-bottom:1px solid var(--line);font-weight:600;font-variant-numeric:tabular-nums}.sticky b{font-size:20px}.sticky .t{color:var(--to)}.sticky .d{color:var(--ld)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:5px 4px}.inp{padding:4px 12px 12px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 class="cd">Tecnam P2002JF · калькулятор пилота</h1>
+  <p id="sub">По таблицам раздела 5 AFM Ed. 3 Rev. 21 · работает без интернета</p>
+  <nav class="tabs" role="tablist" aria-label="Разделы">
+    <button type="button" role="tab" id="tPerf" data-v="perf" aria-selected="true">Взлёт и посадка</button>
+    <button type="button" role="tab" id="tUnits" data-v="units" aria-selected="false">Перевод единиц</button>
+    <button type="button" role="tab" id="tQrh" data-v="qrh" aria-selected="false">QRH</button>
+    <button type="button" role="tab" id="tAip" data-v="aip" aria-selected="false">AIP</button>
+  </nav>
+</header>
+<div class="sticky" id="sb" aria-live="polite"></div>
+
+<main class="wrap" id="vPerf">
+<form class="inp" id="f" autocomplete="off">
+  <h3>Полоса</h3>
+  <div class="row">
+    <label><span>Длина полосы, м</span><div class="st"><button type="button" data-s="-10">−</button><input id="rwy" inputmode="numeric" value="800"><button type="button" data-s="10">+</button></div></label>
+    <label><span>Курс ВПП, °</span><div class="st"><button type="button" data-s="-10">−</button><input id="hdg" inputmode="numeric" value="250"><button type="button" data-s="10">+</button></div></label>
+  </div>
+
+  <h3>Ветер</h3>
+  <div class="row">
+    <label><span>Откуда, °</span><div class="st"><button type="button" data-s="-10">−</button><input id="wdir" inputmode="numeric" value="220"><button type="button" data-s="10">+</button></div></label>
+    <label><span>Скорость, kt</span><div class="st"><button type="button" data-s="-1">−</button><input id="wspd" inputmode="numeric" value="8"><button type="button" data-s="1">+</button></div></label>
+  </div>
+  <div class="derived" id="wind"></div>
+
+  <h3>Температура и давление</h3>
+  <div class="row">
+    <label><span>OAT, °C</span><div class="st"><button type="button" data-s="-1">−</button><input id="oat" inputmode="numeric" value="24"><button type="button" data-s="1">+</button></div></label>
+    <label><span id="pLbl">QNH, гПа</span><div class="st"><button type="button" data-s="-1">−</button><input id="prs" inputmode="decimal" value="1003"><button type="button" data-s="1">+</button></div></label>
+  </div>
+  <div class="row">
+    <div class="lbl"><span>Давление задано как</span><div class="seg" id="pType"><button type="button" data-v="qnh" aria-pressed="true">QNH</button><button type="button" data-v="qfe" aria-pressed="false">QFE</button></div></div>
+    <label id="elevBox"><span>Превышение, ft</span><input id="elev" inputmode="numeric" value="650"></label>
+  </div>
+  <div class="derived" id="atm"></div>
+
+  <h3>Масса</h3>
+  <div class="row">
+    <label><span>Взлётная, кг</span><div class="st"><button type="button" data-s="-5">−</button><input id="tow" inputmode="numeric" value="605"><button type="button" data-s="5">+</button></div></label>
+    <label><span>Посадочная, кг</span><div class="st"><button type="button" data-s="-5">−</button><input id="lw" inputmode="numeric" placeholder="авто" value=""><button type="button" data-s="5">+</button></div></label>
+  </div>
+
+  <h3>Закрылки</h3>
+  <div class="lbl"><span>Взлёт</span><div class="seg" id="fTo"><button type="button" data-v="0" aria-pressed="false">0°</button><button type="button" data-v="15" aria-pressed="true">T/O 15°</button></div></div>
+  <div class="lbl"><span>Посадка</span><div class="seg" id="fLd"><button type="button" data-v="0" aria-pressed="false">0°</button><button type="button" data-v="15" aria-pressed="false">T/O 15°</button><button type="button" data-v="40" aria-pressed="true">LAND 40°</button></div></div>
+
+  <details class="more" id="more">
+    <summary>Дополнительно: покрытие, уклон, запас, вариант AFM</summary>
+    <div class="lbl"><span>Покрытие</span><div class="seg" id="surf"><button type="button" data-v="grass" aria-pressed="true">Трава</button><button type="button" data-v="paved" aria-pressed="false">Твёрдое</button></div></div>
+    <div class="row">
+      <label><span>Уклон, % (+ вверх)</span><input id="slope" inputmode="decimal" value="0"></label>
+      <label><span>Коэф. запаса</span><input id="sf" inputmode="decimal" value="1.00"></label>
+    </div>
+    <label class="chk"><input id="wfac" type="checkbox"> Учитывать 50 % встречного и 150 % попутного ветра</label>
+    <label><span>Вариант AFM</span>
+      <select id="cfg">
+        <option value="basic">Базовый AFM, MTOW 580 кг</option>
+        <option value="a11">Supplement A11, MTOW 600 кг</option>
+        <option value="a12" selected>Supplement A12, MTOW 620 кг</option>
+        <option value="a13">Supplement A13, винт изм. шага, 620 кг</option>
+      </select></label>
+  </details>
+  <div class="btns">
+    <button type="button" class="btn" id="copy">Скопировать</button>
+    <button type="button" class="btn" id="reset">Сбросить</button>
+  </div>
+  <div class="derived" id="copied" style="margin-top:6px"></div>
+</form>
+
+<section class="res">
+  <article class="card to">
+    <div class="head"><h2 class="cd" id="toH">Взлёт</h2><span class="verdict na" id="toV">—</span></div>
+    <div class="figs">
+      <div class="fg"><div class="l">Разбег</div><div class="big cd" id="toGR">—</div><div class="ft" id="toGRf"></div></div>
+      <div class="fg"><div class="l">Дистанция до 50 ft</div><div class="big cd" id="toD">—</div><div class="ft" id="toDf"></div></div>
+    </div>
+    <div class="fig"><svg id="toS" aria-label="Схема взлёта"></svg></div>
+    <ul class="msgs" id="toM"></ul>
+  </article>
+  <article class="card ld">
+    <div class="head"><h2 class="cd" id="ldH">Посадка</h2><span class="verdict na" id="ldV">—</span></div>
+    <div class="figs">
+      <div class="fg"><div class="l">Посадочная дистанция с 50 ft</div><div class="big cd" id="ldD">—</div><div class="ft" id="ldDf"></div></div>
+      <div class="fg"><div class="l">Пробег</div><div class="big cd" id="ldGR">—</div><div class="ft" id="ldGRf"></div></div>
+    </div>
+    <div class="fig"><svg id="ldS" aria-label="Схема посадки"></svg></div>
+    <ul class="msgs" id="ldM"></ul>
+  </article>
+
+  <div>
+    <h3 style="margin-top:0">Как получены числа</h3>
+    <div class="scroll"><table id="calc"><thead><tr><th>Шаг</th><th>Разбег</th><th>TOD</th><th>Пробег</th><th>LD</th></tr></thead><tbody></tbody></table></div>
+    <div class="derived" id="coef" style="margin-top:6px"></div>
+  </div>
+
+  <details class="ref">
+    <summary>Исходные таблицы AFM</summary>
+    <div class="derived">Ячейка: разбег / дистанция 50 ft, м. Подсвечены ячейки, использованные в интерполяции.</div>
+    <div id="srcT"></div>
+  </details>
+
+  <details class="ref">
+    <summary>Методика и ограничения</summary>
+    <div class="note">
+      <p><b>Интерполяция</b> линейная по высоте по давлению (S.L.–10 000 ft), температуре (−25, 0, 25, 50 °C) и массе (500, 550 кг и MTOW варианта). Масса ниже 500 кг считается как 500 кг, высота ниже S.L. как S.L., температура ниже −25 °C как −25 °C. Выше таблиц расчёт не выполняется.</p>
+      <p><b>Поправки AFM</b>: ветер в метрах на узел, покрытие и уклон в процентах к разбегу/пробегу. Изменение разбега/пробега переносится на полную дистанцию, воздушный участок не меняется. Поправка на ветер применена к обеим дистанциям одинаково.</p>
+      <p><b>Закрылки.</b> Таблицы AFM даны только для взлёта с T/O (15°) и посадки с LAND (40°). Посадка без закрылков: +40 % к дистанции LAND, скорость подхода +10 kt, Vobs 57 KIAS (РЛЭ, прим. 3 к посадочным характеристикам; Supplement A06). Посадка с T/O 15°: данных нет, показана та же оценка +40 % как верхняя граница. Взлёт с закрылками 0°: данных нет, расчёт не выполняется.</p>
+      <p><b>Высота по давлению</b>: по QFE — по стандартной атмосфере; по QNH — превышение плюс поправка на разницу QNH и 1013,25 гПа. Максимальная продемонстрированная боковая составляющая 22 kt.</p>
+      <p><b>Скорости:</b> отрыв 42 KIAS, над 50 ft 52 KIAS; на коротком финале 51 KIAS.</p>
+      <p>Планировочный инструмент. Сверяйте результат с действующим РЛЭ вашего самолёта.</p>
+    </div>
+  </details>
+</section>
+</main>
+
+<main class="qwrap" id="vQrh" hidden>
+  <div class="qbar">
+    <div class="qtop"><input id="qs" type="search" placeholder="Поиск по QRH: fire, oil, generator, VFE…" autocomplete="off" enterkeyhint="search"><div class="qlang" role="group" aria-label="Язык QRH"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="ru" aria-pressed="false">RU</button></div></div>
+    <div class="qsec" id="qsec"></div>
+  </div>
+  <div id="qbody"></div>
+  <p class="qsn" id="qfoot">QRH Tecnam P2002JF, Edition 1 Rev. 5 (2026-03-25); Normal checklist Rev. 4. Красным отмечены процедуры, выполняемые по памяти (memory items). Касание строки отмечает пункт выполненным. Другие аварийные процедуры — AFM Section 3.</p>
+</main>
+
+<main class="awrap" id="vAip" hidden>
+  <div class="abar">
+    <input id="as" type="search" maxlength="4" placeholder="ICAO" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" aria-label="Код ИКАО аэродрома">
+    <div class="alist" id="alist"></div>
+  </div>
+  <div id="abody"></div>
+</main>
+
+<main class="uwrap" id="vUnits" hidden>
+  <section class="ucard" style="--c:var(--to)">
+    <h2 class="cd">Метры ↔ футы</h2>
+    <label><span>Метры, м</span><input id="u_m" inputmode="decimal" data-g="len" data-k="1" value="300"></label>
+    <span class="swap" aria-hidden="true">⇅</span>
+    <label><span>Футы, ft</span><input id="u_ft" inputmode="decimal" data-g="len" data-k="0.3048"></label>
+    <div class="derived">1 м = 3,2808 ft · 1 ft = 0,3048 м</div>
+    <table class="ref" id="r_len"></table>
+  </section>
+  <section class="ucard" style="--c:var(--ld)">
+    <h2 class="cd">Скорость: м/с ↔ узлы</h2>
+    <label><span>Метры в секунду, м/с</span><input id="u_ms" inputmode="decimal" data-g="spd" data-k="1" value="5"></label>
+    <span class="swap" aria-hidden="true">⇅</span>
+    <label><span>Узлы, kt</span><input id="u_kt" inputmode="decimal" data-g="spd" data-k="0.514444"></label>
+    <label><span>Километры в час, км/ч</span><input id="u_kmh" inputmode="decimal" data-g="spd" data-k="0.277778"></label>
+    <div class="derived">1 м/с = 1,944 kt · 1 kt = 0,514 м/с = 1,852 км/ч</div>
+    <table class="ref" id="r_spd"></table>
+  </section>
+  <section class="ucard" style="--c:var(--ok)">
+    <h2 class="cd">Километры ↔ мили</h2>
+    <label><span>Километры, км</span><input id="u_km" inputmode="decimal" data-g="dst" data-k="1" value="10"></label>
+    <span class="swap" aria-hidden="true">⇅</span>
+    <label><span>Морские мили, NM</span><input id="u_nm" inputmode="decimal" data-g="dst" data-k="1.852"></label>
+    <label><span>Сухопутные мили, mi</span><input id="u_mi" inputmode="decimal" data-g="dst" data-k="1.609344"></label>
+    <div class="derived">1 NM = 1,852 км · 1 mi = 1,609 км · 1 км = 0,54 NM</div>
+    <table class="ref" id="r_dst"></table>
+  </section>
+</main>
+
+<script>
+{
+const DATA=__DATA__;
+const PAGES={basic:['5-8…5-10','5-15…5-17'],a11:['W5-8…W5-10','W5-15…W5-17'],a12:['W5-8…W5-10','W5-15…W5-17'],a13:['VP5-8…VP5-10','VP5-15…VP5-17']};
+const TEMPS=[-25,0,25,50];
+const $=id=>document.getElementById(id);
+const ids=['rwy','hdg','wdir','wspd','oat','prs','elev','tow','lw','slope','sf','cfg'];
+const segs=['pType','fTo','fLd','surf'];
+const DEF={};ids.forEach(i=>DEF[i]=$(i).value);
+const SDEF={pType:'qnh',fTo:'15',fLd:'40',surf:'grass'};
+const S={...SDEF};
+const KEY='p2002jf-perf-v2';
+const num=id=>{const v=parseFloat(String($(id).value).replace(',','.'));return isFinite(v)?v:NaN};
+const r0=x=>Math.round(x);
+const fmt=m=>r0(m).toLocaleString('ru-RU');
+const ft=m=>fmt(m*3.28084)+' ft';
+const lerp=(a,b,t)=>a+(b-a)*t;
+const pAlt=p=>145366.45*(1-Math.pow(p/1013.25,0.190284));
+function idx(arr,x){let i=0;while(i<arr.length-2&&x>arr[i+1])i++;return [i,(x-arr[i])/(arr[i+1]-arr[i])]}
+function table2(tab,pa,t){
+  const [ai,af]=idx([0,1,2,3,4,5,6,7,8,9,10],pa/1000),[ti,tf]=idx(TEMPS,t);
+  const v=g=>lerp(lerp(g[ai][ti],g[ai][ti+1],tf),lerp(g[ai+1][ti],g[ai+1][ti+1],tf),af);
+  return {g:v(tab.g),d:v(tab.d),ai,ti};
+}
+function lookup(set,w,pa,t){
+  const ws=Object.keys(set).map(Number).sort((a,b)=>a-b),[wi,wf]=idx(ws,w);
+  const a=table2(set[ws[wi]],pa,t),b=table2(set[ws[wi+1]],pa,t);
+  return {g:lerp(a.g,b.g,wf),d:lerp(a.d,b.d,wf),ws:[ws[wi],ws[wi+1]],ai:a.ai,ti:a.ti};
+}
+
+function calcPhase(kind,c,inp){
+  const set=DATA[c][kind],corr=DATA[c][kind==='to'?'cto':'cld'];
+  const ws=Object.keys(set).map(Number),wmax=Math.max(...ws),wmin=Math.min(...ws);
+  const m=[];let err=false;
+  const flap=kind==='to'?S.fTo:S.fLd;
+  if(kind==='to'&&flap==='0'){m.push(['e','Взлёт с закрылками 0°: в AFM нет данных. Нормальный взлёт выполняется с T/O 15°.']);return {err:true,m}}
+  const w=kind==='to'?inp.tow:inp.lw;
+  if(!isFinite(w)){m.push(['e','Введите массу']);return {err:true,m}}
+  if(w>wmax){m.push(['e',`Масса ${w} кг больше максимальной для варианта AFM (${wmax} кг)`]);err=true}
+  const wc=Math.max(w,wmin);if(w<wmin)m.push(['w',`Масса ниже ${wmin} кг: использована таблица ${wmin} кг`]);
+  if(inp.pa>10000){m.push(['e','Высота по давлению выше 10 000 ft: вне таблиц']);err=true}
+  const pac=Math.max(0,inp.pa);
+  if(inp.oat>50){m.push(['e','OAT выше 50 °C: вне таблиц']);err=true}
+  const tc=Math.max(-25,inp.oat);if(inp.oat<-25)m.push(['w','OAT ниже −25 °C: использовано −25 °C']);
+  if(err)return {err,m};
+  const L=lookup(set,wc,pac,tc);
+  const steps=[['Таблица AFM',L.g,L.d]];
+  let g=L.g;const D=()=>L.d+(g-L.g);
+  const hw=inp.hwEff;
+  if(hw!==0){g+=hw>0?-corr.hw*hw:corr.tw*(-hw);steps.push([`Ветер ${hw>0?'встречный':'попутный'} ${Math.abs(hw)} kt`,g,D()])}
+  if(inp.paved){g-=L.g*corr.paved/100;steps.push(['Твёрдое покрытие',g,D()])}
+  if(inp.slope){g+=L.g*corr.slope*inp.slope/100;steps.push([`Уклон ${inp.slope>0?'+':''}${inp.slope} %`,g,D()])}
+  let d=D();
+  if(kind==='ld'&&flap!=='40'){g*=1.4;d*=1.4;steps.push([`Закрылки ${flap}° · +40 %`,g,d]);
+    m.push(['w',flap==='0'?'Посадка без закрылков: +40 % к дистанции, подход +10 kt, Vobs 57 KIAS (РЛЭ, прим. 3).':'Посадка с T/O 15°: в AFM нет таблицы. Показана оценка как без закрылков (+40 %).'])}
+  if(inp.sf!==1){g*=inp.sf;d*=inp.sf;steps.push([`Коэффициент запаса × ${inp.sf}`,g,d])}
+  return {err:false,m,g:Math.max(g,0),d:Math.max(d,0),L,steps,wc,tc};
+}
+
+function draw(svg,kind,res,avail){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const col=kind==='to'?'var(--to)':'var(--ld)',y=48,h=44,pad=8;
+  if(!res||res.err){svg.innerHTML=`<rect x="${pad}" y="${y}" width="${W-2*pad}" height="${h}" rx="3" fill="var(--asph)" opacity=".3"/>`;return}
+  const maxd=Math.max(res.d,avail||0)*1.06,sc=(W-2*pad)/maxd;
+  const rwL=(avail||res.d)*sc,gW=res.g*sc,dW=res.d*sc;
+  let s=`<defs><pattern id="h${kind}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="${col}" opacity=".18"/><rect width="3" height="8" fill="${col}" opacity=".55"/></pattern></defs>`;
+  s+=`<rect x="${pad}" y="${y}" width="${rwL}" height="${h}" rx="3" fill="var(--asph)"/>`;
+  for(let x=pad+30;x<pad+rwL-30;x+=36)s+=`<rect x="${x}" y="${y+h/2-1.5}" width="18" height="3" fill="#fff" opacity=".7"/>`;
+  if(avail)s+=`<line x1="${pad+rwL}" y1="${y-8}" x2="${pad+rwL}" y2="${y+h+8}" stroke="var(--ink)" stroke-width="2"/>`;
+  const gx=kind==='to'?pad:pad+dW-gW,ax=kind==='to'?pad+gW:pad;
+  s+=`<rect x="${gx}" y="${y+10}" width="${gW}" height="${h-20}" fill="${col}"/><rect x="${ax}" y="${y+10}" width="${dW-gW}" height="${h-20}" fill="url(#h${kind})"/>`;
+  const p0=kind==='to'?[pad+gW,y]:[pad,y-24],p1=kind==='to'?[pad+dW,y-24]:[pad+dW-gW,y];
+  s+=`<path d="M${p0[0]} ${p0[1]} Q${(p0[0]+p1[0])/2} ${kind==='to'?y-4:y-20} ${p1[0]} ${p1[1]}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="4 3"/>`;
+  if(kind==='to'){const x=pad+dW;s+=`<text x="${Math.min(x,W-4)}" y="${y-30}" text-anchor="${x>W-70?'end':'middle'}" fill="var(--ink)">50 ft · ${fmt(res.d)} м</text>`}
+  else s+=`<text x="${pad}" y="${y-30}" fill="var(--ink)">50 ft</text>`;
+  if(avail)s+=`<text x="${Math.min(pad+rwL,W-4)}" y="${y+h+24}" text-anchor="end" fill="var(--mut)">полоса ${fmt(avail)} м</text>`;
+  s+=`<text x="${pad}" y="${y+h+24}" fill="var(--mut)">${kind==='to'?'старт':'порог'}</text>`;
+  svg.innerHTML=s;
+}
+function verdict(el,res,avail){
+  el.className='verdict ';
+  if(!res||res.err){el.className+='na';el.textContent='нет расчёта';return}
+  if(!avail){el.className+='na';el.textContent='длина полосы не задана';return}
+  const mrg=avail-res.d;
+  if(mrg>=0){el.className+='ok';el.textContent=`запас ${fmt(mrg)} м (${r0(mrg/avail*100)} %)`}
+  else{el.className+='bad';el.textContent=`не хватает ${fmt(-mrg)} м`}
+}
+function srcTables(c,ro){
+  const mk=(kind,title,r)=>{const set=DATA[c][kind];
+    return Object.keys(set).sort((a,b)=>b-a).map(w=>{
+      const used=r&&!r.err&&r.L.ws.includes(+w);
+      const rows=set[w].g.map((gr,i)=>`<tr><td>${i?i*1000:'S.L.'}</td>${gr.map((v,j)=>`<td class="${used&&(i===r.L.ai||i===r.L.ai+1)&&(j===r.L.ti||j===r.L.ti+1)?'hl':''}">${v} / ${set[w].d[i][j]}</td>`).join('')}</tr>`).join('');
+      return `<h3>${title}, ${w} кг</h3><div class="scroll"><table class="src"><thead><tr><th>Hp, ft</th>${TEMPS.map(t=>`<th>${t} °C</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`}).join('')};
+  return `<div class="derived">Страницы AFM: взлёт ${PAGES[c][0]}, посадка ${PAGES[c][1]}</div>`+mk('to','Взлёт, закрылки T/O',ro.to)+mk('ld','Посадка, закрылки LAND',ro.ld);
+}
+
+let last={};
+function run(){
+  const c=$('cfg').value,qfe=S.pType==='qfe';
+  $('pLbl').textContent=qfe?'QFE, гПа':'QNH, гПа';
+  $('elevBox').style.visibility=qfe?'hidden':'visible';
+  const prs=num('prs'),oat=num('oat'),hdg=num('hdg'),wdir=num('wdir'),wspd=num('wspd')||0,elev=num('elev');
+  const pa=qfe?pAlt(prs):elev+pAlt(prs);
+  const isa=15-2*pa/1000;
+  $('atm').textContent=isFinite(pa)&&prs>500?`Высота по давлению ${fmt(pa)} ft · ISA ${isa>=0?'+':''}${(+isa.toFixed(1))} °C · ΔISA ${oat-isa>=0?'+':''}${r0(oat-isa)} · DA ≈ ${fmt(pa+120*(oat-isa))} ft`:'Проверьте давление'+(qfe?'':' и превышение');
+  const ang=(wdir-hdg)*Math.PI/180,hw=wspd*Math.cos(ang),xw=wspd*Math.sin(ang),wfac=$('wfac').checked;
+  const hwEff=Math.round((hw>=0?(wfac?hw*.5:hw):(wfac?hw*1.5:hw))*10)/10;
+  $('wind').textContent=wspd?`${hw>=0?'Встречная':'Попутная'} ${Math.abs(hw).toFixed(1)} kt · боковая ${Math.abs(xw).toFixed(1)} kt ${xw>=0?'справа':'слева'}${wfac?` · в расчёт ${Math.abs(hwEff)} kt`:''}`:'Штиль';
+  const tow=num('tow'),lw=isFinite(num('lw'))?num('lw'):tow;
+  const inp={pa,oat,hwEff,paved:S.surf==='paved',slope:num('slope')||0,sf:num('sf')>=1?num('sf'):1,tow,lw};
+  const bad=!(isFinite(pa)&&prs>500&&isFinite(oat));
+  const E=()=>({err:true,m:[['e','Заполните температуру и давление']]});
+  const to=bad?E():calcPhase('to',c,inp),ld=bad?E():calcPhase('ld',c,inp);
+  if(Math.abs(xw)>22){const w=['e',`Боковая составляющая ${Math.abs(xw).toFixed(1)} kt больше продемонстрированной (22 kt)`];to.m.push(w);ld.m.push(w)}
+  const rwy=num('rwy')>0?num('rwy'):0;
+  $('toH').textContent=`Взлёт · ${S.fTo==='0'?'закрылки 0°':'закрылки T/O 15°'} · ${fmt(tow)} кг`;
+  $('ldH').textContent=`Посадка · ${{0:'закрылки 0°',15:'закрылки T/O 15°',40:'закрылки LAND 40°'}[S.fLd]} · ${fmt(lw)} кг`;
+  const out=(r,gId,dId)=>{$(gId).innerHTML=r.err?'—':`${fmt(r.g)}<small>м</small>`;$(dId).innerHTML=r.err?'—':`${fmt(r.d)}<small>м</small>`;$(gId+'f').textContent=r.err?'':ft(r.g);$(dId+'f').textContent=r.err?'':ft(r.d)};
+  out(to,'toGR','toD');out(ld,'ldGR','ldD');
+  verdict($('toV'),to,rwy);verdict($('ldV'),ld,rwy);
+  const ms=(el,r)=>{el.innerHTML='';r.m.forEach(([t,s])=>{const li=document.createElement('li');li.textContent=s;if(t==='e')li.className='e';el.appendChild(li)})};
+  ms($('toM'),to);ms($('ldM'),ld);
+  last={to,ld,rwy,pa,oat,hw,xw,inp,c};
+  draw($('toS'),'to',to,rwy);draw($('ldS'),'ld',ld,rwy);
+  const rows=[`<tr><td colspan="5">Входные: масса ${to.wc??'—'} / ${ld.wc??'—'} кг, высота по давлению ${isFinite(pa)?fmt(Math.max(pa,0)):'—'} ft, OAT ${to.tc??ld.tc??oat} °C</td></tr>`];
+  const key=s=>s[0].split(' ')[0];
+  [...new Set([...(to.steps||[]),...(ld.steps||[])].map(key))].forEach(k=>{
+    const a=(to.steps||[]).find(s=>key(s)===k),b=(ld.steps||[]).find(s=>key(s)===k);
+    rows.push(`<tr><td>${(a||b)[0]}</td><td>${a?fmt(a[1]):''}</td><td>${a?fmt(a[2]):''}</td><td>${b?fmt(b[1]):''}</td><td>${b?fmt(b[2]):''}</td></tr>`)});
+  $('calc').tBodies[0].innerHTML=rows.join('');
+  const C=DATA[c];
+  $('coef').textContent=`Поправки AFM: взлёт — встречный −${C.cto.hw} м/kt, попутный +${C.cto.tw} м/kt, твёрдое −${C.cto.paved} %, уклон +${C.cto.slope} % на +1 %; посадка — встречный −${C.cld.hw} м/kt, попутный +${C.cld.tw} м/kt, твёрдое −${C.cld.paved} %, уклон ${C.cld.slope} % на +1 %.`;
+  const sv=r=>r.err?'—':`${fmt(r.d)} м${rwy?(r.d<=rwy?' ✓':' ✗'):''}`;
+  $('sb').innerHTML=`<span class="t">Взлёт <b>${sv(to)}</b></span><span class="d">Посадка <b>${sv(ld)}</b></span>`;
+  $('srcT').innerHTML=srcTables(c,{to,ld});
+  try{const st={S};ids.forEach(i=>st[i]=$(i).value);st.wfac=$('wfac').checked;localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+}
+
+function paintSeg(id){for(const b of $(id).querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.v===S[id])}
+segs.forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[id]=b.dataset.v;paintSeg(id);run()}));
+document.querySelectorAll('.st button').forEach(b=>b.addEventListener('click',()=>{
+  const i=b.parentElement.querySelector('input');let v=parseFloat(String(i.value).replace(',','.'));
+  if(!isFinite(v))v=i.id==='lw'?(num('tow')||0):0;
+  const st=+b.dataset.s;v=Math.round((v+st)/Math.abs(st))*Math.abs(st);
+  if(i.id==='hdg'||i.id==='wdir')v=((v%360)+360)%360||360;
+  if(['rwy','wspd','tow','lw'].includes(i.id))v=Math.max(0,v);
+  i.value=v;run()}));
+ids.forEach(i=>$(i).addEventListener('input',run));
+$('wfac').addEventListener('change',run);
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('reset').addEventListener('click',()=>{ids.forEach(i=>$(i).value=DEF[i]);$('wfac').checked=false;Object.assign(S,SDEF);segs.forEach(paintSeg);run()});
+$('copy').addEventListener('click',async()=>{
+  const L=last;if(!L.to)return;
+  const f=(r,a,b)=>r.err?'—':`${a} ${fmt(r.g)} м, ${b} ${fmt(r.d)} м`;
+  const txt=`Tecnam P2002JF (${$('cfg').selectedOptions[0].text})\nВысота по давлению ${fmt(L.pa)} ft, OAT ${L.oat} °C, ветер ${L.hw>=0?'встречный':'попутный'} ${Math.abs(L.hw).toFixed(1)} kt, боковой ${Math.abs(L.xw).toFixed(1)} kt, ${L.inp.paved?'твёрдое':'трава'}, уклон ${L.inp.slope} %, запас ×${L.inp.sf}\nВЗЛЁТ ${L.inp.tow} кг, закрылки ${S.fTo}°: ${f(L.to,'разбег','до 50 ft')}\nПОСАДКА ${L.inp.lw} кг, закрылки ${S.fLd}°: ${f(L.ld,'пробег','с 50 ft')}\nПолоса ${L.rwy||'—'} м`;
+  try{await navigator.clipboard.writeText(txt);$('copied').textContent='Скопировано'}catch(e){$('copied').textContent='Буфер обмена недоступен'}
+});
+try{const st=JSON.parse(localStorage.getItem(KEY)||'null');if(st){ids.forEach(i=>{if(st[i]!=null)$(i).value=st[i]});$('wfac').checked=!!st.wfac;Object.assign(S,st.S||{})}}catch(e){}
+segs.forEach(paintSeg);
+const ro=new ResizeObserver(()=>{draw($('toS'),'to',last.to,last.rwy);draw($('ldS'),'ld',last.ld,last.rwy)});
+ro.observe($('toS'));ro.observe($('ldS'));
+run();
+{
+const U=[...document.querySelectorAll('#vUnits input')];
+const UK='p2002jf-units-v1';
+const out=v=>{if(!isFinite(v))return '';const a=Math.abs(v);const d=a>=1000?0:a>=100?1:a>=1?2:3;return String(+v.toFixed(d))};
+function conv(src){
+  const v=parseFloat(String(src.value).replace(',','.'));
+  U.filter(i=>i.dataset.g===src.dataset.g&&i!==src).forEach(i=>{i.value=isFinite(v)?out(v*src.dataset.k/i.dataset.k):''});
+  try{const st={};U.forEach(i=>st[i.id]=i.value);localStorage.setItem(UK,JSON.stringify(st))}catch(e){}
+}
+U.forEach(i=>{i.addEventListener('input',()=>conv(i));i.addEventListener('focus',()=>i.select())});
+try{const st=JSON.parse(localStorage.getItem(UK)||'null');if(st)U.forEach(i=>{if(st[i.id]!=null)i.value=st[i.id]})}catch(e){}
+['u_m','u_ms','u_km'].forEach(id=>conv($(id)));
+const ref=(id,rows,h)=>{$(id).innerHTML=`<thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>`+rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')+'</tbody>'};
+const n=v=>(+v.toFixed(v<10?1:0)).toLocaleString('ru-RU');
+ref('r_len',[50,500,1000,1500,3000].map(f=>[f.toLocaleString('ru-RU')+' ft',n(f*0.3048)+' м']).concat([100,300,600,1000].map(m=>[m.toLocaleString('ru-RU')+' м',n(m/0.3048)+' ft'])),['Значение','Перевод']);
+ref('r_spd',[5,10,15,22,25].map(k=>[k+' kt',n(k*0.514444)+' м/с',n(k*1.852)+' км/ч']).concat([3,5,10].map(m=>[m+' м/с',n(m/0.514444)+' kt',n(m*3.6)+' км/ч'])),['Значение','м/с · kt','км/ч']);
+ref('r_dst',[1,5,10,25,50].map(k=>[k+' NM',n(k*1.852)+' км',n(k*1.852/1.609344)+' mi']),['Значение','км','mi']);
+}
+{
+const RAW=__QRH__;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function parse(src){const SEC=[];let sec,pr;
+src.split('\n').forEach(l=>{l=l.trimEnd();if(!l)return;
+  if(l.startsWith('@')){const [id,...n]=l.slice(1).split(' ');sec={id,name:n.join(' '),notes:[],pr:[]};SEC.push(sec);pr=null;return}
+  if(l.startsWith('## ')){let t=l.slice(3),m=/\[M\]/.test(t),f=/\[F\]/.test(t);t=t.replace(/\s*\[[MF]\]/,'');pr={t,m,f,rows:[],id:'q-'+sec.id+'-'+sec.pr.length,sec};sec.pr.push(pr);return}
+  let r;
+  if(l==='T')r={y:'T'};
+  else if(l.startsWith('!! '))r={y:'w',t:l.slice(3)};
+  else if(l.startsWith('== '))r={y:'a',t:l.slice(3)};
+  else if(l.startsWith('> '))r={y:'n',t:l.slice(2)};
+  else if(l.startsWith('- '))r={y:'c',t:l.slice(2)};
+  else{const a=l.split('|').map(x=>x.trim());r={y:'i',k:a[0],v:a[1]??'',x:a[2]??''}}
+  if(pr)pr.rows.push(r);else sec.notes.push(r);
+});return SEC}
+const LANGS={en:parse(RAW.en),ru:parse(RAW.ru)};
+const L={en:{ph:'Search QRH: fire, oil, generator, VFE…',mem:'MEMORY ITEMS',fl:'IN-FLIGHT, BY HEART',rs:'Reset',found:'Found: ',foot:'QRH Tecnam P2002JF, Edition 1 Rev. 5 (2026-03-25); Normal checklist Rev. 4. Memory items are marked red. Tap a line to mark it done. Other emergency procedures: AFM Section 3.',names:{lim:'Limitations & data',norm:'Normal procedures',emer:'Emergency',chk:'Checklist (Rev. 4)'}},
+ ru:{ph:'Поиск: пожар, масл, oil, VFE…',mem:'ПО ПАМЯТИ',fl:'В ПОЛЁТЕ, ПО ПАМЯТИ',rs:'Сброс',found:'Найдено: ',foot:'QRH Tecnam P2002JF, Edition 1 Rev. 5 (2026-03-25); Normal checklist Rev. 4. Перевод на русский — справочный, при расхождениях действует оригинал на английском. Красным отмечены процедуры, выполняемые по памяти. Касание строки отмечает пункт выполненным. Другие аварийные процедуры — AFM Section 3.',names:null}};
+let lang='ru';try{lang=localStorage.getItem('p2002jf-qrh-lang')||'ru'}catch(e){}
+let SEC,ALL;const setLang=()=>{if(!LANGS[lang])lang='ru';SEC=LANGS[lang];ALL=SEC.flatMap(s=>s.pr);const t=L[lang];$('qs').placeholder=t.ph;$('qfoot').textContent=t.foot;document.querySelectorAll('.qlang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));$('vQrh').lang=lang};setLang();
+const order=['emer','norm','chk','lim'];
+const DK='p2002jf-qrh-done';let done={};try{done=JSON.parse(localStorage.getItem(DK)||'{}')}catch(e){}
+const saveD=()=>{try{localStorage.setItem(DK,JSON.stringify(done))}catch(e){}};
+let cur='emer';try{cur=localStorage.getItem('p2002jf-qrh-sec')||'emer'}catch(e){}
+const hl=(t,q)=>{const e=esc(t);if(!q)return e;const i=e.toLowerCase().indexOf(esc(q).toLowerCase());return i<0?e:e.slice(0,i)+'<mark>'+e.slice(i,i+esc(q).length)+'</mark>'+e.slice(i+esc(q).length)};
+function rowHtml(p,r,i,q){
+  if(r.y==='w')return `<div class="qw">⚠ ${hl(r.t,q)}</div>`;
+  if(r.y==='a')return `<div class="qa">${hl(r.t,q)}</div>`;
+  if(r.y==='n')return `<div class="qn">${hl(r.t,q)}</div>`;
+  if(r.y==='c')return `<div class="qc">${hl(r.t,q)}</div>`;
+  const id=p.id+'-'+i,d=done[id]?' done':'';
+  return `<div class="qi${d}" data-id="${id}" role="checkbox" aria-checked="${!!done[id]}" tabindex="0"><span class="ck"></span><span class="k">${hl(r.k,q)}</span><span class="dots"></span><span class="v">${hl(r.v,q)}</span></div>`;
+}
+function cardHtml(p,q){
+  const isT=p.rows.some(r=>r.y==='T');
+  let body;
+  if(isT){const rows=p.rows.filter(r=>r.y==='i');const other=p.rows.filter(r=>r.y!=='i'&&r.y!=='T');
+    body=other.filter(r=>r.y==='n').map((r,i)=>rowHtml(p,r,i,q)).join('')+`<div class="scroll"><table class="qt"><tbody>${rows.map(r=>`<tr><td>${hl(r.k,q)}</td><td>${hl(r.v,q)}</td><td>${hl(r.x,q)}</td></tr>`).join('')}</tbody></table></div>`+other.filter(r=>r.y!=='n').map((r,i)=>rowHtml(p,r,i,q)).join('');
+  }else body=p.rows.map((r,i)=>rowHtml(p,r,i,q)).join('');
+  const tag=p.m?`<small>${L[lang].mem}</small>`:p.f?`<small>${L[lang].fl}</small>`:'';
+  const rb=isT?'':`<button type="button" data-reset="${p.id}">${L[lang].rs}</button>`;
+  return `<section class="qcard${p.m?' m':''}${p.f?' f':''}" id="${p.id}"><div class="qh"><div><h3>${hl(p.t,q)}</h3>${tag}</div>${rb}</div><div class="qb">${body}</div></section>`;
+}
+const txt=p=>(p.t+' '+p.rows.map(r=>[r.t,r.k,r.v,r.x].join(' ')).join(' ')).toLowerCase();
+function renderQ(){
+  const q=$('qs').value.trim();
+  $('qsec').innerHTML=order.map(id=>{const s=SEC.find(x=>x.id===id);return `<button type="button" data-s="${id}" class="${id==='emer'?'em':''}" aria-pressed="${!q&&cur===id}">${esc(L[lang].names?.[id]||s.name)}</button>`}).join('');
+  let list,head='';
+  if(q){const ql=q.toLowerCase(),OT=LANGS[lang==='ru'?'en':'ru'].flatMap(s=>s.pr);list=ALL.filter((p,i)=>txt(p).includes(ql)||txt(OT[i]).includes(ql));head=`<p class="qsn">${L[lang].found}${list.length}</p>`}
+  else{const s=SEC.find(x=>x.id===cur)||SEC[0];list=s.pr;
+    head=s.notes.map((r,i)=>rowHtml({id:'n'},r,i,'')).join('')+`<nav class="qidx">${list.map(p=>`<a href="#${p.id}" class="${p.m?'m':''}" data-go="${p.id}">${esc(p.t)}</a>`).join('')}</nav>`}
+  $('qbody').innerHTML=head+list.map(p=>cardHtml(p,q)).join('');
+}
+$('qs').addEventListener('input',renderQ);
+document.querySelector('.qlang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.l===lang)return;const y=window.scrollY;lang=b.dataset.l;try{localStorage.setItem('p2002jf-qrh-lang',lang)}catch(x){}setLang();renderQ();window.scrollTo({top:y})});
+$('qsec').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.s;$('qs').value='';try{localStorage.setItem('p2002jf-qrh-sec',cur)}catch(x){}renderQ();window.scrollTo({top:$('vQrh').offsetTop-4})});
+$('qbody').addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){e.preventDefault();document.getElementById(g.dataset.go)?.scrollIntoView({behavior:'smooth',block:'start'});return}
+  const rb=e.target.closest('[data-reset]');if(rb){Object.keys(done).filter(k=>k.startsWith(rb.dataset.reset+'-')).forEach(k=>delete done[k]);saveD();renderQ();return}
+  const it=e.target.closest('.qi');if(it){const id=it.dataset.id;if(done[id])delete done[id];else done[id]=1;saveD();it.classList.toggle('done',!!done[id]);it.setAttribute('aria-checked',!!done[id])}
+});
+$('qbody').addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&e.target.classList.contains('qi')){e.preventDefault();e.target.click()}});
+renderQ();
+}
+{
+const AIP=__AIP__;const AIMG=__AIPIMG__;const PDF=__PDF__;const PDFON=/^https:/.test(PDF);
+const e=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const m2f=m=>Math.round(m*3.28084).toLocaleString('ru-RU');
+let sel=null;try{sel=localStorage.getItem('p2002jf-aip')}catch(x){}
+const tbl=(h,rows,wide=[])=>`<div class="scroll"><table class="atab"><thead><tr>${h.map(x=>`<th>${e(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${wide.includes(i)?'w':''}">${e(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+function card(a){
+  const twr=a.freqs.find(f=>f[0]==='TWR');
+  let h=`<div class="ahd"><div><div class="code cd">${e(a.icao)}</div><div class="nm">${e(a.name)} · ${e(a.nameLocal)}</div><div class="src">${e(a.source)}</div></div><div class="abtns">${a.pages?`<button type="button" class="abtn" data-view="${e(a.icao)}">Страницы AIP со схемами</button>`:''}</div></div>`;
+  h+=`<div class="akey"><div><b>${e(a.elev_m)} м</b><span>Превышение · ${m2f(a.elev_m)} ft</span></div><div><b>${e(a.magVar.split(' (')[0])}</b><span>Магн. склонение</span></div>${twr?`<div><b>${e(twr[2])}</b><span>${e(twr[1])}</span></div>`:''}<div><b>${e(a.hours[0][1])}</b><span>Часы работы AD</span></div><div><b>${e(a.refTemp)}</b><span>Расчётная температура</span></div></div>`;
+  h+=`<section class="asec"><h3>Полосы и объявленные дистанции, м</h3>`+a.runways.map((r,i)=>`<div class="rw"><div class="rwh"><div><b class="cd">RWY ${e(r.des)}</b> <span>МК ${e(r.magBrg)}° · ИК ${e(r.trueBrg)} · ${e(r.dims)} · ${e(r.surface)}</span></div><button type="button" data-fill="${i}">В калькулятор</button></div><div class="dd">${['tora','toda','asda','lda'].map(k=>`<div><small>${k.toUpperCase()}</small><b>${e(r[k])}</b></div>`).join('')}</div><div class="rwb"><div>Порог: ${e(r.thr)} · превышение THR ${e(r.thrElev)} м (${m2f(r.thrElev)} ft) · уклон ${r.slope>0?'+':''}${e(r.slope)} %</div><div class="m">Прочность: ${e(r.strength)}</div>${r.note?`<div class="m">${e(r.note)}</div>`:''}</div></div>`).join('')+`</section>`;
+  h+=`<section class="asec"><h3>Связь</h3>${tbl(['Служба','Позывной','Частота, MHz','Часы','Прим.'],a.freqs)}</section>`;
+  if(a.navaids.length)h+=`<section class="asec"><h3>Радионавигация</h3>${tbl(['Тип','ID','Частота','Часы','Место'],a.navaids,[4])}</section>`;
+  h+=`<section class="asec"><h3>Воздушное пространство</h3>${tbl(['Зона','Границы','Класс','Орган / прим.'],a.airspace,[3])}<div class="derived" style="margin-top:6px">${e(a.transition)}</div></section>`;
+  h+=`<section class="asec"><h3>Особенности</h3><ul class="anote">${a.notes.map(n=>`<li>${e(n)}</li>`).join('')}</ul></section>`;
+  h+=`<section class="asec"><h3>Часы работы</h3>${tbl(['Служба','Часы'],a.hours,[1])}</section>`;
+  h+=`<section class="asec"><h3>Обслуживание</h3>${tbl(['',''],a.services,[1])}</section>`;
+  h+=`<section class="asec"><h3>Расположение и администрация</h3>${tbl(['',''],[['ARP',a.arp],['Расположение',a.location],['Администрация',a.admin],['Телефоны',a.phones.join(', ')]].concat(a.afs?[['AFS',a.afs]]:[]).concat(a.geoid?[['Ундуляция геоида',a.geoid]]:[]),[1])}</section>`;
+  if(a.waypoints.length)h+=`<details class="ref asec"><summary>VFR-точки (${a.waypoints.length})</summary>${tbl(['Точка','Координаты','Ориентир','Для плана'],a.waypoints,[2])}</details>`;
+  h+=`<details class="ref asec"><summary>Соседние зоны и ограничения</summary>${tbl(['Зона','Границы','Класс','Позывной'],a.nearby)}<div class="derived" style="margin-top:6px">${a.restricted.map(e).join(' · ')}</div></details>`;
+  return h;
+}
+function renderA(){
+  const q=$('as').value.trim().toUpperCase();
+  const list=AIP.filter(a=>!q||a.icao.startsWith(q)||a.name.toUpperCase().includes(q)||a.nameLocal.toUpperCase().includes(q));
+  if(q.length===4){const x=AIP.find(a=>a.icao===q);if(x)sel=x.icao}
+  else if(list.length===1)sel=list[0].icao;
+  if(!AIP.some(a=>a.icao===sel))sel=null;
+  $('alist').innerHTML=list.map(a=>`<button type="button" data-a="${e(a.icao)}" aria-pressed="${a.icao===sel}">${e(a.icao)} · ${e(a.name)}</button>`).join('')||'<span class="derived">Нет аэродрома с таким кодом. Загружены: '+AIP.map(a=>e(a.icao)).join(', ')+'.</span>';
+  const a=AIP.find(x=>x.icao===sel);
+  $('abody').innerHTML=a?card(a):'<p class="derived" style="margin-top:14px">Введите первые буквы кода ИКАО или выберите аэродром.</p>';
+  try{if(sel)localStorage.setItem('p2002jf-aip',sel)}catch(x){}
+}
+$('as').addEventListener('input',()=>{$('as').value=$('as').value.toUpperCase().replace(/[^A-ZА-ЯІЇЄҐ]/g,'');renderA()});
+$('as').addEventListener('focus',()=>$('as').select());
+$('alist').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;sel=b.dataset.a;$('as').value=sel;renderA()});
+function openV(code){const a=AIP.find(x=>x.icao===code);if(!a)return;const v=document.createElement('div');v.className='viewer';v.setAttribute('role','dialog');v.setAttribute('aria-label','AIP '+code);
+  v.innerHTML=`<div class="vbar"><span>${e(a.icao)} · ${e(a.name)} · AD 2 (${a.pages} стр.)</span><button type="button">Закрыть</button></div><div class="vpages">${Array.from({length:a.pages},(_,k)=>`<img loading="lazy" alt="${e(a.icao)} AD 2, стр. ${k+1}" src="${AIMG[a.icao]?.[k]||''}">`).join('')}</div>`;
+  const close=()=>{v.remove();document.removeEventListener('keydown',esc);document.body.style.overflow=''};const esc=ev=>{if(ev.key==='Escape')close()};
+  v.querySelector('button').addEventListener('click',close);document.addEventListener('keydown',esc);document.body.style.overflow='hidden';document.body.appendChild(v);v.querySelector('button').focus()}
+$('abody').addEventListener('click',ev=>{const vb=ev.target.closest('[data-view]');if(vb){openV(vb.dataset.view);return}const b=ev.target.closest('[data-fill]');if(!b)return;
+  const a=AIP.find(x=>x.icao===sel),r=a.runways[+b.dataset.fill];
+  $('rwy').value=Math.min(r.tora,r.lda);$('hdg').value=r.magBrg;$('slope').value=r.slope??0;$('elev').value=Math.round(Math.max(r.thrElev,a.elev_m)*3.28084);
+  S.pType='qnh';S.surf=r.paved?'paved':'grass';segs.forEach(paintSeg);run();view('perf');window.scrollTo({top:0});
+  $('copied').textContent=`Из AIP ${a.icao} RWY ${r.des}: полоса ${Math.min(r.tora,r.lda)} м (меньшая из TORA ${r.tora} и LDA ${r.lda}), курс ${r.magBrg}°, превышение ${Math.round(Math.max(r.thrElev,a.elev_m)*3.28084)} ft, ${r.paved?'твёрдое':'трава'}, уклон ${r.slope>0?'+':''}${r.slope??0} %.`});
+if(sel)$('as').value=sel;
+renderA();
+}
+const VK='p2002jf-view';
+function view(v){if(!['perf','units','qrh','aip'].includes(v))v='perf';$('vPerf').hidden=v!=='perf';$('vUnits').hidden=v!=='units';$('vQrh').hidden=v!=='qrh';$('vAip').hidden=v!=='aip';$('tAip').setAttribute('aria-selected',v==='aip');$('sb').hidden=v!=='perf';
+  $('tPerf').setAttribute('aria-selected',v==='perf');$('tUnits').setAttribute('aria-selected',v==='units');$('tQrh').setAttribute('aria-selected',v==='qrh');
+  try{localStorage.setItem(VK,v)}catch(e){}
+  if(v==='perf'){draw($('toS'),'to',last.to,last.rwy);draw($('ldS'),'ld',last.ld,last.rwy)}}
+$('tPerf').addEventListener('click',()=>view('perf'));$('tUnits').addEventListener('click',()=>view('units'));$('tQrh').addEventListener('click',()=>view('qrh'));$('tAip').addEventListener('click',()=>view('aip'));
+try{view(['#units','#qrh','#aip'].includes(location.hash)?location.hash.slice(1):localStorage.getItem(VK)||'perf')}catch(e){view('perf')}
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&__SW__)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
