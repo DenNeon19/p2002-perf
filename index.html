@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>P2002JF TO/LDG калькулятор</title>
-<meta name="claude:search" content="Офлайн-калькулятор взлётно-посадочных характеристик Tecnam P2002JF по таблицам раздела 5 AFM. Есть раздел перевода единиц (метры и футы, м/с и узлы, километры и мили) и электронный QRH с поиском и отметкой пунктов. Пилот вводит длину полосы, ветер, температуру, давление, массу и положение закрылков и сразу видит разбег, взлётную дистанцию до 50 ft, пробег и посадочную дистанцию с запасом по длине ВПП. Схема полосы в масштабе, работает без интернета и ставится на iPad как приложение.">
+<meta name="claude:search" content="Офлайн-калькулятор взлётно-посадочных характеристик Tecnam P2002JF по таблицам раздела 5 AFM. Есть раздел перевода единиц (метры и футы, м/с и узлы, километры и мили) электронный QRH с поиском и отметкой пунктов, справочник AIP аэродромов с поиском по коду ИКАО. Пилот вводит длину полосы, ветер, температуру, давление, массу и положение закрылков и сразу видит разбег, взлётную дистанцию до 50 ft, пробег и посадочную дистанцию с запасом по длине ВПП. Схема полосы в масштабе, работает без интернета и ставится на iPad как приложение.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -129,6 +129,39 @@ details.ref{border-top:1px solid var(--line);padding:6px 0}
 .qt td:nth-child(3){color:var(--mut);font-size:13px;text-align:left}
 .qsn{padding:8px 0;color:var(--mut);font-size:14px}
 mark{background:color-mix(in srgb,#ffd400 55%,transparent);color:inherit}
+.awrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px) calc(60px + env(safe-area-inset-bottom,0px))}
+.abar{position:sticky;top:0;z-index:6;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+#as{font:700 26px -apple-system,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;min-height:56px}
+.alist{display:flex;flex-wrap:wrap;gap:6px}
+.alist button{min-height:42px;padding:0 14px;border-radius:99px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);font:600 14px -apple-system,system-ui,sans-serif;cursor:pointer}
+.alist button[aria-pressed=true]{background:var(--asph);color:#fff;border-color:var(--asph)}
+.ahd{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 20px;margin:18px 0 10px}
+.ahd .code{font-size:clamp(44px,7vw,68px);line-height:.95}
+.ahd .nm{font-size:20px;font-weight:600}
+.ahd .src{font-size:13px;color:var(--mut)}
+.akey{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px;margin:8px 0 16px}
+.akey div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.akey b{display:block;font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}
+.akey span{font-size:12px;color:var(--mut)}
+.asec{margin-top:18px}
+.asec h3{margin:0 0 6px}
+.atab{font-size:14px}
+.atab td,.atab th{white-space:nowrap}
+.atab td.w{white-space:normal;min-width:12em;text-align:left}
+.rw{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
+.rwh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:8px 12px;background:var(--asph);color:#fff}
+.rwh b{font-size:24px}
+.rwh span{font-size:13px;opacity:.9}
+.rwh button{min-height:40px;padding:0 12px;border-radius:7px;border:0;background:#fff;color:#15191c;font:600 14px -apple-system,system-ui,sans-serif;cursor:pointer}
+.dd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;border-bottom:1px solid var(--line)}
+.dd div{padding:8px 4px;border-left:1px solid var(--line)}.dd div:first-child{border-left:0}
+.dd small{display:block;font-size:12px;color:var(--mut)}
+.dd b{font-size:20px;font-variant-numeric:tabular-nums}
+.rwb{padding:8px 12px;font-size:14px;display:grid;gap:2px}
+.rwb .m{color:var(--mut)}
+.anote{margin:0;padding-left:18px;font-size:14px}
+.anote li{margin:4px 0}
+.abtn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;background:var(--ld);color:#fff;text-decoration:none;font-weight:600}
 .uwrap{max-width:1280px;margin:0 auto;padding:20px max(4vw,16px) calc(40px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px;align-items:start}
 .ucard{border-top:6px solid var(--c);padding-top:12px}
 .ucard h2{margin-bottom:10px}
@@ -150,6 +183,7 @@ mark{background:color-mix(in srgb,#ffd400 55%,transparent);color:inherit}
     <button type="button" role="tab" id="tPerf" data-v="perf" aria-selected="true">Взлёт и посадка</button>
     <button type="button" role="tab" id="tUnits" data-v="units" aria-selected="false">Перевод единиц</button>
     <button type="button" role="tab" id="tQrh" data-v="qrh" aria-selected="false">QRH</button>
+    <button type="button" role="tab" id="tAip" data-v="aip" aria-selected="false">AIP</button>
   </nav>
 </header>
 <div class="sticky" id="sb" aria-live="polite"></div>
@@ -266,6 +300,14 @@ mark{background:color-mix(in srgb,#ffd400 55%,transparent);color:inherit}
   </div>
   <div id="qbody"></div>
   <p class="qsn">QRH Tecnam P2002JF, Edition 1 Rev. 5 (2026-03-25); Normal checklist Rev. 4. Красным отмечены процедуры, выполняемые по памяти (memory items). Касание строки отмечает пункт выполненным. Другие аварийные процедуры — AFM Section 3.</p>
+</main>
+
+<main class="awrap" id="vAip" hidden>
+  <div class="abar">
+    <input id="as" type="search" maxlength="4" placeholder="ICAO" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" aria-label="Код ИКАО аэродрома">
+    <div class="alist" id="alist"></div>
+  </div>
+  <div id="abody"></div>
 </main>
 
 <main class="uwrap" id="vUnits" hidden>
@@ -537,13 +579,57 @@ $('qbody').addEventListener('click',e=>{
 $('qbody').addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&e.target.classList.contains('qi')){e.preventDefault();e.target.click()}});
 renderQ();
 }
+{
+const AIP=[{"icao": "UKLL", "name": "Lviv", "nameLocal": "Львів", "pdf": "UKLL.pdf", "source": "VFR Airfield Guide, UKLL AD 2, AMDT 14/18, 08 NOV 2018", "location": "6 km SW from centre of Lviv", "arp": "494835N 0235730E (in the centre of RWY)", "elev_m": 328.4, "refTemp": "21°C", "magVar": "6° E (2014)", "geoid": "31 m", "admin": "State enterprise \"Danylo Galytskyi International Airport Lviv\", Airport, Lviv, Ukraine, 79000", "phones": ["+38 032 229 82 16", "+38 032 229 84 96", "Fax +38 032 229 80 25", "Fax +38 032 229 82 15"], "afs": "UKLLAPDU, UKLLBFXX", "hours": [["AD Administration", "H24"], ["Customs and immigration", "H24"], ["Health and sanitation", "H24"], ["AIS Briefing Office", "H24 · briefing_ukll@uksatse.aero · +38 0322 97 21 34 · AFS UKLLYOYX"], ["ATS Reporting Office (ARO)", "H24 · +38 0322 97 21 32, +38 0322 97 21 34 · AFS UKLLZPZX"], ["Air traffic service", "H24"], ["MET Briefing Office", "nil"], ["Fuelling", "H24"], ["Handling", "H24"], ["De-icing", "H24"]], "services": [["Fuel/oil types", "TS-1, RT (equivalent Jet A-1) / nil"], ["Fuelling facilities", "2 trucks 22000 l, 13 l/s and 2 trucks MAN 25000 l, 13 l/s"], ["Cargo handling", "All modern equipment for cargo lifting up to 5 tons"], ["De-icing", "Machine for liquid \"Kitokori-Volvo\" / thermal machines for treatment of ACFT"], ["Hangar space", "nil"], ["Repair", "Ground service ACFT"]], "runways": [{"des": "13", "trueBrg": "135.76°", "magBrg": 130, "dims": "3305×45", "surface": "Concrete", "paved": true, "strength": "PCN 70/R/C/X/T", "thr": "494913.51N 0235632.32E", "thrElev": 326.3, "tora": 3305, "toda": 3365, "asda": 3305, "lda": 2895, "note": "Displaced THR 13: 49°49'04.01\"N 023°56'46.62\"E, ELEV 325.7 m. CWY 60×160."}, {"des": "31", "trueBrg": "315.76°", "magBrg": 310, "dims": "3305×45", "surface": "Concrete", "paved": true, "strength": "PCN 70/R/C/X/T", "thr": "494756.87N 0235827.63E", "thrElev": 328.3, "tora": 3165, "toda": 3225, "asda": 3305, "lda": 3185, "note": "Displaced THR 31: 49°47'59.66\"N 023°58'23.45\"E, ELEV 327.3 m. CWY 60×160."}], "airspace": [["CTR Lviv", "1050 m / SFC", "D", "Lviv Tower · Rus, Eng"], ["TMA Lviv", "FL165 / 800 m", "C", "Lviv Radar 120.525"]], "freqs": [["ATIS", "Lviv ATIS", "128.700", "H24", "Eng"], ["ATIS", "Lviv ATIS", "122.925", "H24", "Rus"], ["GND", "Lviv Ground", "120.050", "HO", ""], ["TWR", "Lviv Tower", "128.000", "H24", ""], ["RADAR", "Lviv Radar", "120.525", "", ""], ["FIS", "Lviv Information", "126.825", "", ""]], "navaids": [["VOR/DME", "LIV", "115.50 MHz", "H24", "494843.0N 0235705.0E, DME elev 333.5 m"]], "transition": "Transition altitude 3050 m · Transition level by ATC", "notes": ["Elevations, dimensions in metres; bearings on chart are magnetic.", "Sector 280°–160° closed for helicopters take-off and landing.", "HOT SPOT at TWY 7: warning signs at intersections of technological roads and RWY/TWY/aprons. Listen carefully to ATC taxi instruction.", "Taxiing to/from apron via TWY 7 or TWY 4: follow the Follow-me car and Follow-me instructions.", "PAPI 3°. Lighting: approach RWY 13/31 LIH; runway edge white, last 600 m yellow, LIH; threshold green.", "Aprons A (PCN 56/R/C/X/T), B (PCN 70/R/C/X/T). TWY 1–8 concrete, 18–23 m."], "nearby": [["CTR Kalyniv", "1500 m / SFC", "Unclassified", "Kolodets Start 124.000"], ["ATZ Jagellon", "600 m / SFC", "G", "Jagellon 135.900"], ["ATZ Tsuniv", "500 m / SFC", "G", "Prostoy Start 118.350"], ["ATZ Drohobych", "600 m / SFC", "G", "Fantik 131.250"]], "restricted": ["UKR312 2150/SFC", "UKR411 FL150/SFC", "UKR444 2150/SFC", "UKT715A FL130/SFC", "UKT715B 2150/SFC", "UKT715C 2150/SFC", "UKT725A 1500/SFC", "UKT808A 2450/SFC", "UKT825 1500/SFC", "UKT850 1500/SFC", "UKT867A 2450/SFC"], "waypoints": [["KILO", "495700N 0233223E", "Church at Shklo village", "UKLLK"], ["VICTOR", "495905N 0233837E", "Lake at Vereshytsia village", "UKLLV"], ["JULIETT", "500259N 0235804E", "Railway station at Zhovkva", "UKLLJ"], ["ZULU", "495413N 0241130E", "Water reservoir south of Zapytiv", "UKLLZ"], ["BRAVO", "494923N 0241805E", "Lake at Verkhnya Bilka village", "UKLLB"], ["SIERRA", "493909N 0242556E", "Castle at Svirzh village", "UKLLS"], ["NOVEMBER", "492831N 0240839E", "Cathedral at Novyi Rozdil", "UKLLN"], ["TANGO", "493247N 0235952E", "Sand quarry at Trostianets village", "UKLLT"], ["CHARLIE", "493918N 0235207E", "Railway station at Schyrets village", "UKLLC"], ["GOLF", "494832N 0233946E", "Lake at Horodok city", "UKLLG"], ["MIKE", "494947N 0234634E", "Railway station at Mshana village. LH inbound track 310°", "UKLLM"], ["ROMEO", "495413N 0235622E", "Briukhovichi railway station. LH inbound track 130°", "UKLLR"], ["INDIA", "494823N 0241252E", "Church at Pidberiztsi village. RH inbound track 130°", "UKLLI"], ["PAPA", "494418N 0235347E", "Railway station at Pustomyty town. RH inbound track 310°", "UKLLP"], ["LIV VOR/DME", "494843.0N 0235705.0E", "", ""]]}, {"icao": "UKMC", "name": "Jagellon", "nameLocal": "Ягеллон", "pdf": "UKMC.pdf", "source": "VFR Airfield Guide, UKMC AD 2, AMDT 14/18, 08 NOV 2018 (AD 2-2, AD 2-5: AMDT 03/18)", "location": "28 km SW from the centre of Lviv; 5,5 km S from Horodok; 1 km SW from Cherliany", "arp": "494408N 0234018E", "elev_m": 268, "refTemp": "22°C", "magVar": "6° E", "geoid": "", "admin": "Poliova Street, 71, Horodotskyi area, Cherliany, Ukraine, 81500", "phones": ["+38 098 905 73 17", "+38 067 412 76 87"], "afs": "", "hours": [["AD Administration", "07:00 (06:00) – SS"], ["Customs and immigration", "O/R"], ["Health and sanitation", "During flights and parachute jumps"], ["AIS Briefing Office", "nil"], ["ATS Reporting Office (ARO)", "nil"], ["Air traffic service", "nil"], ["MET Briefing Office", "nil"], ["Fuelling", "As AD Administration"], ["Handling", "As AD Administration"], ["De-icing", "nil"]], "services": [["Fuel/oil types", "nil"], ["Fuelling facilities", "nil"], ["Cargo handling", "nil"], ["De-icing", "nil"], ["Hangar space", "4 aviation hangars"], ["Repair", "nil"]], "runways": [{"des": "13", "trueBrg": "140°", "magBrg": 140, "dims": "1200×30", "surface": "Asphalt", "paved": true, "strength": "5700 kg / 0,5 MPa", "thr": "494416.00N 0234008.00E", "thrElev": 269, "tora": 1200, "toda": 1250, "asda": 1200, "lda": 1200, "note": ""}, {"des": "31", "trueBrg": "320°", "magBrg": 320, "dims": "1200×30", "surface": "Asphalt", "paved": true, "strength": "5700 kg / 0,5 MPa", "thr": "494347.40N 0234047.00E", "thrElev": 268, "tora": 1200, "toda": 1250, "asda": 1200, "lda": 1200, "note": ""}, {"des": "13G", "trueBrg": "140°", "magBrg": 140, "dims": "1200×60", "surface": "Grass", "paved": false, "strength": "490,5 kPa (5 kg/cm²)", "thr": "494414.00N 0234005.00E", "thrElev": 269, "tora": 1200, "toda": 1250, "asda": 1200, "lda": 1200, "note": ""}, {"des": "31G", "trueBrg": "320°", "magBrg": 320, "dims": "1200×60", "surface": "Grass", "paved": false, "strength": "490,5 kPa (5 kg/cm²)", "thr": "494345.00N 0234044.00E", "thrElev": 268, "tora": 1200, "toda": 1250, "asda": 1200, "lda": 1200, "note": ""}], "airspace": [["ATZ Jagellon", "600 m / SFC", "G", "Jagellon · Rus. Circle R 1,8 km centred 494408N 0234018E"]], "freqs": [["TWR", "Jagellon", "135.900", "As AD Administration", ""], ["TWR", "Lviv Tower", "128.000", "", "Shown on visual approach chart"]], "navaids": [], "transition": "Transition altitude 3050 m · Transition level by ATC", "notes": ["Course 140°/320° is given in AD 2.5 as true bearing and on the aerodrome chart as magnetic (VAR 6° E). Thresholds give a true bearing of about 139°. Check the current AIP.", "Paratrooper landing areas: №1 500×300, №2 500×450, №3 1700×600. Strips 1300×70 (paved), 1300×100 (grass).", "Aerodrome lighting: nil.", "TWY: Main 14 m concrete; TWY 1 concrete 10,5 m; TWY 2–4 grass 10,5 m; TWY 5 concrete 14 m. Aprons A 178×47, B 390×76 concrete."], "nearby": [["CTR Lviv", "1050 m / SFC", "D", "Lviv Tower 128.000"], ["CTR Kalyniv", "1500 m / SFC", "Unclassified", "Kolodets Start 124.000"], ["ATZ Tsuniv", "500 m / SFC", "G", "Prostoy Start 118.350"]], "restricted": ["UKT715A FL130/SFC", "UKT715B 2150/SFC", "UKT725A 1500/SFC", "UKT867A 2450/SFC", "UKT867B FL160/2450", "UKT808A 2450/SFC"], "waypoints": []}];const PDF=true;
+const e=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const m2f=m=>Math.round(m*3.28084).toLocaleString('ru-RU');
+let sel=null;try{sel=localStorage.getItem('p2002jf-aip')}catch(x){}
+const tbl=(h,rows,wide=[])=>`<div class="scroll"><table class="atab"><thead><tr>${h.map(x=>`<th>${e(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${wide.includes(i)?'w':''}">${e(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+function card(a){
+  const twr=a.freqs.find(f=>f[0]==='TWR');
+  let h=`<div class="ahd"><div><div class="code cd">${e(a.icao)}</div><div class="nm">${e(a.name)} · ${e(a.nameLocal)}</div><div class="src">${e(a.source)}</div></div>${PDF&&a.pdf?`<a class="abtn" href="aip/${e(a.pdf)}" target="_blank" rel="noopener">AIP с картами (PDF)</a>`:''}</div>`;
+  h+=`<div class="akey"><div><b>${e(a.elev_m)} м</b><span>Превышение · ${m2f(a.elev_m)} ft</span></div><div><b>${e(a.magVar.split(' (')[0])}</b><span>Магн. склонение</span></div>${twr?`<div><b>${e(twr[2])}</b><span>${e(twr[1])}</span></div>`:''}<div><b>${e(a.hours[0][1])}</b><span>Часы работы AD</span></div><div><b>${e(a.refTemp)}</b><span>Расчётная температура</span></div></div>`;
+  h+=`<section class="asec"><h3>Полосы и объявленные дистанции, м</h3>`+a.runways.map((r,i)=>`<div class="rw"><div class="rwh"><div><b class="cd">RWY ${e(r.des)}</b> <span>МК ${e(r.magBrg)}° · ИК ${e(r.trueBrg)} · ${e(r.dims)} · ${e(r.surface)}</span></div><button type="button" data-fill="${i}">В калькулятор</button></div><div class="dd">${['tora','toda','asda','lda'].map(k=>`<div><small>${k.toUpperCase()}</small><b>${e(r[k])}</b></div>`).join('')}</div><div class="rwb"><div>Порог: ${e(r.thr)} · превышение THR ${e(r.thrElev)} м (${m2f(r.thrElev)} ft)</div><div class="m">Прочность: ${e(r.strength)}</div>${r.note?`<div class="m">${e(r.note)}</div>`:''}</div></div>`).join('')+`</section>`;
+  h+=`<section class="asec"><h3>Связь</h3>${tbl(['Служба','Позывной','Частота, MHz','Часы','Прим.'],a.freqs)}</section>`;
+  if(a.navaids.length)h+=`<section class="asec"><h3>Радионавигация</h3>${tbl(['Тип','ID','Частота','Часы','Место'],a.navaids,[4])}</section>`;
+  h+=`<section class="asec"><h3>Воздушное пространство</h3>${tbl(['Зона','Границы','Класс','Орган / прим.'],a.airspace,[3])}<div class="derived" style="margin-top:6px">${e(a.transition)}</div></section>`;
+  h+=`<section class="asec"><h3>Особенности</h3><ul class="anote">${a.notes.map(n=>`<li>${e(n)}</li>`).join('')}</ul></section>`;
+  h+=`<section class="asec"><h3>Часы работы</h3>${tbl(['Служба','Часы'],a.hours,[1])}</section>`;
+  h+=`<section class="asec"><h3>Обслуживание</h3>${tbl(['',''],a.services,[1])}</section>`;
+  h+=`<section class="asec"><h3>Расположение и администрация</h3>${tbl(['',''],[['ARP',a.arp],['Расположение',a.location],['Администрация',a.admin],['Телефоны',a.phones.join(', ')]].concat(a.afs?[['AFS',a.afs]]:[]).concat(a.geoid?[['Ундуляция геоида',a.geoid]]:[]),[1])}</section>`;
+  if(a.waypoints.length)h+=`<details class="ref asec"><summary>VFR-точки (${a.waypoints.length})</summary>${tbl(['Точка','Координаты','Ориентир','Для плана'],a.waypoints,[2])}</details>`;
+  h+=`<details class="ref asec"><summary>Соседние зоны и ограничения</summary>${tbl(['Зона','Границы','Класс','Позывной'],a.nearby)}<div class="derived" style="margin-top:6px">${a.restricted.map(e).join(' · ')}</div></details>`;
+  return h;
+}
+function renderA(){
+  const q=$('as').value.trim().toUpperCase();
+  const list=AIP.filter(a=>!q||a.icao.startsWith(q)||a.name.toUpperCase().includes(q)||a.nameLocal.toUpperCase().includes(q));
+  if(q.length===4){const x=AIP.find(a=>a.icao===q);if(x)sel=x.icao}
+  else if(list.length===1)sel=list[0].icao;
+  if(!AIP.some(a=>a.icao===sel))sel=null;
+  $('alist').innerHTML=list.map(a=>`<button type="button" data-a="${e(a.icao)}" aria-pressed="${a.icao===sel}">${e(a.icao)} · ${e(a.name)}</button>`).join('')||'<span class="derived">Нет аэродрома с таким кодом. Загружены: '+AIP.map(a=>e(a.icao)).join(', ')+'.</span>';
+  const a=AIP.find(x=>x.icao===sel);
+  $('abody').innerHTML=a?card(a):'<p class="derived" style="margin-top:14px">Введите первые буквы кода ИКАО или выберите аэродром.</p>';
+  try{if(sel)localStorage.setItem('p2002jf-aip',sel)}catch(x){}
+}
+$('as').addEventListener('input',()=>{$('as').value=$('as').value.toUpperCase().replace(/[^A-ZА-ЯІЇЄҐ]/g,'');renderA()});
+$('as').addEventListener('focus',()=>$('as').select());
+$('alist').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;sel=b.dataset.a;$('as').value=sel;renderA()});
+$('abody').addEventListener('click',ev=>{const b=ev.target.closest('[data-fill]');if(!b)return;
+  const a=AIP.find(x=>x.icao===sel),r=a.runways[+b.dataset.fill];
+  $('rwy').value=Math.min(r.tora,r.lda);$('hdg').value=r.magBrg;$('elev').value=Math.round(Math.max(r.thrElev,a.elev_m)*3.28084);
+  S.pType='qnh';S.surf=r.paved?'paved':'grass';segs.forEach(paintSeg);run();view('perf');window.scrollTo({top:0});
+  $('copied').textContent=`Из AIP ${a.icao} RWY ${r.des}: полоса ${Math.min(r.tora,r.lda)} м (меньшая из TORA ${r.tora} и LDA ${r.lda}), курс ${r.magBrg}°, превышение ${Math.round(Math.max(r.thrElev,a.elev_m)*3.28084)} ft, ${r.paved?'твёрдое':'трава'}.`});
+if(sel)$('as').value=sel;
+renderA();
+}
 const VK='p2002jf-view';
-function view(v){if(!['perf','units','qrh'].includes(v))v='perf';$('vPerf').hidden=v!=='perf';$('vUnits').hidden=v!=='units';$('vQrh').hidden=v!=='qrh';$('sb').hidden=v!=='perf';
+function view(v){if(!['perf','units','qrh','aip'].includes(v))v='perf';$('vPerf').hidden=v!=='perf';$('vUnits').hidden=v!=='units';$('vQrh').hidden=v!=='qrh';$('vAip').hidden=v!=='aip';$('tAip').setAttribute('aria-selected',v==='aip');$('sb').hidden=v!=='perf';
   $('tPerf').setAttribute('aria-selected',v==='perf');$('tUnits').setAttribute('aria-selected',v==='units');$('tQrh').setAttribute('aria-selected',v==='qrh');
   try{localStorage.setItem(VK,v)}catch(e){}
   if(v==='perf'){draw($('toS'),'to',last.to,last.rwy);draw($('ldS'),'ld',last.ld,last.rwy)}}
-$('tPerf').addEventListener('click',()=>view('perf'));$('tUnits').addEventListener('click',()=>view('units'));$('tQrh').addEventListener('click',()=>view('qrh'));
-try{view(['#units','#qrh'].includes(location.hash)?location.hash.slice(1):localStorage.getItem(VK)||'perf')}catch(e){view('perf')}
+$('tPerf').addEventListener('click',()=>view('perf'));$('tUnits').addEventListener('click',()=>view('units'));$('tQrh').addEventListener('click',()=>view('qrh'));$('tAip').addEventListener('click',()=>view('aip'));
+try{view(['#units','#qrh','#aip'].includes(location.hash)?location.hash.slice(1):localStorage.getItem(VK)||'perf')}catch(e){view('perf')}
 try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&true)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
