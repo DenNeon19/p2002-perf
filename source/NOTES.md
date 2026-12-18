@@ -21,10 +21,15 @@
 PA из QFE: 145366.45·(1−(P/1013.25)^0.190284); из QNH: превышение + то же по QNH.
 Посадка без закрылков: +40 % (РЛЭ), в QRH +35 % — пользователю сообщено.
 
+## Скорости (KIAS, AFM разд. 4/5, одинаковы для MTOW 580/600/620)
+VR 42 · V50 52 · VX 56 · VY 66 · заход T/O 66 · Vref (FULL) 51 · касание 51. Без закрылков / T/O 15° на посадке: 64 (QRH, отказ закрылков).
+Vapp = Vref + ½ встречной (≤ +10) — практика, не AFM. V1/V2 не применимы (одномоторный), в UI это объяснено.
+Пользователь отказался от DRY/WET/ICED (в AFM нет данных).
+
 ## Выкладка
 1. python3 build/build.py
 2. скопировать source/dist/pwa/index.html и sw.js в корень репозитория, commit (user DenNeon19 / DenNeon19@users.noreply.github.com), push
-3. каждый релиз повышать версию кэша SW в build.py (сейчас p2002-perf-v10); SW network-first, 3 с, фолбэк на кэш
+3. каждый релиз повышать версию кэша SW в build.py (сейчас p2002-perf-v11); SW network-first, 3 с, фолбэк на кэш
 4. дождаться "pages build and deployment" через gh api .../actions/runs (Monitor; sleep и busy-loop блокируются)
 5. переопубликовать артефакт publish_files с dist/P2002JF_Perf.html
 Обновление на iPad: открыть с интернетом → полностью закрыть → открыть.
