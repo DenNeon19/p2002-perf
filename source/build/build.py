@@ -42,7 +42,7 @@ pwa=src.replace('__PDF__','"aip/"').replace('__ICON__','icon-180.png').replace('
 open(R+'/dist/pwa/index.html','w').write(pwa)
 json.dump({"name":"Tecnam P2002JF Performance","short_name":"P2002 Perf","start_url":"./","scope":"./","display":"standalone","background_color":"#ffffff","theme_color":"#22272b","lang":"ru",
  "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]},open(R+'/dist/pwa/manifest.webmanifest','w'),ensure_ascii=False,indent=1)
-open(R+'/dist/pwa/sw.js','w').write("""const C='p2002-perf-v10';
+open(R+'/dist/pwa/sw.js','w').write("""const C='p2002-perf-v11';
 const F=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

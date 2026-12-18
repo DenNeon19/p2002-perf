@@ -75,6 +75,7 @@ details[open]>summary::before{transform:rotate(90deg)}
 .fig{position:relative;height:132px;margin-top:6px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 svg text{font:600 13px -apple-system,system-ui,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.vs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.vs div{border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:var(--panel);font-size:13px;color:var(--mut);line-height:1.25}.vs b{display:block;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}.vs div.k{border-color:var(--c)}.vs div.k b{color:var(--c)}.vsn{font-size:13px;color:var(--mut);margin:4px 0 0}
 .msgs{margin:8px 0 0;padding:0;list-style:none;font-size:14px}
 .msgs li{padding:6px 10px;border-radius:6px;margin-top:6px;background:color-mix(in srgb,var(--warn) 12%,transparent);color:var(--warn)}
 .msgs li.e{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
@@ -263,6 +264,7 @@ mark{background:color-mix(in srgb,#ffd400 55%,transparent);color:inherit}
       <div class="fg"><div class="l">Разбег</div><div class="big cd" id="toGR">—</div><div class="ft" id="toGRf"></div></div>
       <div class="fg"><div class="l">Дистанция до 50 ft</div><div class="big cd" id="toD">—</div><div class="ft" id="toDf"></div></div>
     </div>
+    <div class="vs" id="toVs"></div><p class="vsn" id="toVn"></p>
     <div class="fig"><svg id="toS" aria-label="Схема взлёта"></svg></div>
     <ul class="msgs" id="toM"></ul>
   </article>
@@ -272,6 +274,7 @@ mark{background:color-mix(in srgb,#ffd400 55%,transparent);color:inherit}
       <div class="fg"><div class="l">Посадочная дистанция с 50 ft</div><div class="big cd" id="ldD">—</div><div class="ft" id="ldDf"></div></div>
       <div class="fg"><div class="l">Пробег</div><div class="big cd" id="ldGR">—</div><div class="ft" id="ldGRf"></div></div>
     </div>
+    <div class="vs" id="ldVs"></div><p class="vsn" id="ldVn"></p>
     <div class="fig"><svg id="ldS" aria-label="Схема посадки"></svg></div>
     <ul class="msgs" id="ldM"></ul>
   </article>
@@ -378,6 +381,17 @@ function lookup(set,w,pa,t){
   return {g:lerp(a.g,b.g,wf),d:lerp(a.d,b.d,wf),ws:[ws[wi],ws[wi+1]],ai:a.ai,ti:a.ti};
 }
 
+// Speeds, KIAS: AFM Section 4/5 (same for MTOW 580/600/620): VR 42, V50 52, VX 56, VY 66, approach T/O 66, final FULL 51; flaps UP landing: QRH 64
+function vspeeds(hw){
+  const to=S.fTo==='0'?[]:[['VR','42','подъём ноги',1],['V50','52','над 50 ft',1],['VX','56','закр. UP',0],['VY','66','закр. UP',0]];
+  const toN=S.fTo==='0'?'Взлёт с закрылками 0°: в AFM нет данных по скоростям.':'V1 и V2 у P2002JF нет: это скорости для многомоторных самолётов (отказ одного двигателя). При отказе до отрыва — прекращать взлёт; ближайший аналог V2 — скорость над препятствием 50 ft, 52 KIAS. Закрылки убирать выше 50 KIAS.';
+  const vref=S.fLd==='40'?51:64,add=hw>0?Math.min(10,Math.round(hw/2)):0;
+  const ld=[['Заход, T/O','66','по кругу',0],['Vref',String(vref),S.fLd==='40'?'прямая, FULL':'без закр. (QRH)',1]];
+  if(add)ld.push(['Vapp',String(vref+add),`+${add} за ветер`,1]);
+  ld.push(['Касание',S.fLd==='40'?'51':'—','',0]);
+  const ldN=(S.fLd==='40'?'Vref 51 KIAS — Final Approach Speed по AFM (закрылки LAND 40°). ':S.fLd==='0'?'Посадка без закрылков: 64 KIAS по QRH (отказ закрылков). ':'Посадка с T/O 15°: скоростей в AFM нет, показаны как без закрылков (64 KIAS по QRH) — консервативно. ')+(add?`Vapp = Vref + ½ встречной составляющей (не более +10 kt) — общепринятая практика, в AFM этой поправки нет.`:'При встречном ветре обычно добавляют ½ встречной составляющей (не более +10 kt) — в AFM этой поправки нет.');
+  return {to,toN,ld,ldN};
+}
 function calcPhase(kind,c,inp){
   const set=DATA[c][kind],corr=DATA[c][kind==='to'?'cto':'cld'];
   const ws=Object.keys(set).map(Number),wmax=Math.max(...ws),wmin=Math.min(...ws);
@@ -470,6 +484,9 @@ function run(){
   verdict($('toV'),to,rwy);verdict($('ldV'),ld,rwy);
   const ms=(el,r)=>{el.innerHTML='';r.m.forEach(([t,s])=>{const li=document.createElement('li');li.textContent=s;if(t==='e')li.className='e';el.appendChild(li)})};
   ms($('toM'),to);ms($('ldM'),ld);
+  const SP=vspeeds(hw);const chip=([k,v,t,c])=>`<div class="${c?'k':''}">${k}<b>${v}</b>${t}</div>`;
+  $('toVs').innerHTML=SP.to.map(chip).join('');$('toVn').textContent=SP.toN;
+  $('ldVs').innerHTML=SP.ld.map(chip).join('');$('ldVn').textContent=SP.ldN;
   last={to,ld,rwy,pa,oat,hw,xw,inp,c};
   draw($('toS'),'to',to,rwy);draw($('ldS'),'ld',ld,rwy);
   const rows=[`<tr><td colspan="5">Входные: масса ${to.wc??'—'} / ${ld.wc??'—'} кг, высота по давлению ${isFinite(pa)?fmt(Math.max(pa,0)):'—'} ft, OAT ${to.tc??ld.tc??oat} °C</td></tr>`];
@@ -502,7 +519,7 @@ $('reset').addEventListener('click',()=>{ids.forEach(i=>$(i).value=DEF[i]);$('wf
 $('copy').addEventListener('click',async()=>{
   const L=last;if(!L.to)return;
   const f=(r,a,b)=>r.err?'—':`${a} ${fmt(r.g)} м, ${b} ${fmt(r.d)} м`;
-  const txt=`Tecnam P2002JF (${$('cfg').selectedOptions[0].text})\nВысота по давлению ${fmt(L.pa)} ft, OAT ${L.oat} °C, ветер ${L.hw>=0?'встречный':'попутный'} ${Math.abs(L.hw).toFixed(1)} kt, боковой ${Math.abs(L.xw).toFixed(1)} kt, ${L.inp.paved?'твёрдое':'трава'}, уклон ${L.inp.slope} %, запас ×${L.inp.sf}\nВЗЛЁТ ${L.inp.tow} кг, закрылки ${S.fTo}°: ${f(L.to,'разбег','до 50 ft')}\nПОСАДКА ${L.inp.lw} кг, закрылки ${S.fLd}°: ${f(L.ld,'пробег','с 50 ft')}\nПолоса ${L.rwy||'—'} м`;
+  const txt=`Tecnam P2002JF (${$('cfg').selectedOptions[0].text})\nВысота по давлению ${fmt(L.pa)} ft, OAT ${L.oat} °C, ветер ${L.hw>=0?'встречный':'попутный'} ${Math.abs(L.hw).toFixed(1)} kt, боковой ${Math.abs(L.xw).toFixed(1)} kt, ${L.inp.paved?'твёрдое':'трава'}, уклон ${L.inp.slope} %, запас ×${L.inp.sf}\nВЗЛЁТ ${L.inp.tow} кг, закрылки ${S.fTo}°: ${f(L.to,'разбег','до 50 ft')}${(()=>{const v=vspeeds(L.hw).to;return v.length?' · '+v.slice(0,2).map(x=>x[0]+' '+x[1]).join(', ')+' KIAS':''})()}\nПОСАДКА ${L.inp.lw} кг, закрылки ${S.fLd}°: ${f(L.ld,'пробег','с 50 ft')} · ${vspeeds(L.hw).ld.filter(x=>x[3]).map(x=>x[0]+' '+x[1]).join(', ')} KIAS\nПолоса ${L.rwy||'—'} м`;
   try{await navigator.clipboard.writeText(txt);$('copied').textContent='Скопировано'}catch(e){$('copied').textContent='Буфер обмена недоступен'}
 });
 try{const st=JSON.parse(localStorage.getItem(KEY)||'null');if(st){ids.forEach(i=>{if(st[i]!=null)$(i).value=st[i]});$('wfac').checked=!!st.wfac;Object.assign(S,st.S||{})}}catch(e){}
